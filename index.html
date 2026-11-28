@@ -2248,9 +2248,13 @@ try {
       document.getElementById('bday-modal-date-label').textContent = `${day}/${month}`;
 
       const charBdays = state.characters.filter(c => Number(c.bdayDay) === day && Number(c.bdayMonth) === month);
-      const userBdays = state.userBirthdays
-        .filter(u => Number(u.day) === day && Number(u.month) === month)
-        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); // Thứ tự trước sau
+      const userBdays = (state.userBirthdays || [])
+  .filter(u =>
+    Number(u.day) === day &&
+    Number(u.month) === month &&
+    !/Mèo Con Mơ Màng|Sao Băng Nhỏ|sample/i.test(u.author || '')
+  )
+  .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
 
       const listEl = document.getElementById('bday-entries-list');
       let html = '';
