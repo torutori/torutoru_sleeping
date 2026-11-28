@@ -7,6 +7,8 @@
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
   <!-- Google Fonts: Quicksand, Nunito, Be Vietnam Pro (Nét mảnh, hỗ trợ tiếng Việt hoàn hảo) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1037,19 +1039,20 @@
         <span>Quyền Creator (Toru)</span>
       </h3>
       <p class="text-xs opacity-75 mb-4">
-        Chỉ Toru mới có thể chỉnh sửa trang bìa, thêm/sửa Character và quản lý toàn bộ web. (Mật khẩu mặc định để test: <code class="px-1.5 py-0.5 rounded bg-purple-500/20">toru2026</code>)
+        Đăng nhập bằng tài khoản quản trị Supabase của Toru. Chỉ tài khoản được cấp quyền mới có thể đồng bộ và chỉnh sửa Character.
       </p>
 
       <div id="creator-login-form" class="space-y-3">
-        <input id="creator-pass-input" type="password" placeholder="Nhập mật khẩu Creator..." class="w-full glass-input px-3.5 py-2.5 text-sm" />
+        <input id="creator-email-input" type="email" autocomplete="username" placeholder="Email quản trị..." class="w-full glass-input px-3.5 py-2.5 text-sm" />
+        <input id="creator-pass-input" type="password" autocomplete="current-password" placeholder="Mật khẩu Supabase..." class="w-full glass-input px-3.5 py-2.5 text-sm" />
         <button onclick="verifyCreatorPassword()" class="w-full accent-btn py-2.5 rounded-xl text-sm font-medium">
-          Mở khóa quyền Creator
+          Đăng nhập quyền Creator
         </button>
       </div>
 
       <div id="creator-active-panel" class="hidden space-y-3">
         <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs">
-          Đang bật chế độ Creator <strong>Toru</strong>! Bạn có thể chỉnh sửa mọi khu vực trên web.
+          Đã đăng nhập quyền Creator <strong>Toru</strong>! Các thay đổi Character sẽ được lưu lên website công khai.
         </div>
         <button onclick="disableCreatorMode()" class="w-full glass-pill py-2 text-xs text-pink-500 font-medium">
           Tắt chế độ Creator
@@ -1372,7 +1375,64 @@
     let selectedBdayDay = new Date().getDate();
     let pendingBlogWatermarkedDataUrl = '';
 
-    function loadState() {
+    // Supabase: chỉ đồng bộ nội dung Character do Toru quản lý.
+    // Không đưa tài khoản Gmail, bình luận, lượt vote hay dữ liệu cá nhân lên bảng công khai.
+    const SUPABASE_URL = 'https://fjlomvsrqcdbcnyarvsq.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_aFcPCJt68-YbFQgQ42GQqQ_G9cle2Kz';
+    const CREATOR_USER_ID = '82677e59-ae24-4460-b3b2-2809777caf6a';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    function getPublicCharacterData(characters = state.characters) {
+      return characters.map((c, index) => ({
+        id: c.id,
+        order: Number(c.order) || index + 1,
+        name: c.name || '',
+        avatar: c.avatar || '',
+        hashtags: Array.isArray(c.hashtags) ? c.hashtags : [],
+        creatorNote: c.creatorNote || '',
+        plot: c.plot || '',
+        aiStudioUrl: c.aiStudioUrl || 'https://aistudio.google.com/',
+        isToruIu: Boolean(c.isToruIu),
+        bdayDay: Number(c.bdayDay) || 1,
+        bdayMonth: Number(c.bdayMonth) || 1
+      }));
+    }
+
+    async function loadCloudCharacters() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('site_content').select('content').eq('id', 1).maybeSingle();
+        if (error) throw error;
+        const remoteCharacters = data?.content?.characters;
+        if (Array.isArray(remoteCharacters) && remoteCharacters.length) {
+          const localById = new Map(state.characters.map(c => [c.id, c]));
+          state.characters = remoteCharacters.map(remote => ({
+            ...(localById.get(remote.id) || {}),
+            ...remote
+          }));
+          saveState();
+          console.info('Character list loaded from Supabase.');
+        }
+      } catch (error) {
+        console.warn('Could not load cloud characters; using local defaults.', error);
+      }
+    }
+
+    async function saveCloudCharacters() {
+      if (!state.isCreator) throw new Error('Chưa đăng nhập quyền Creator.');
+      const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+      if (userError) throw userError;
+      if (userData.user?.id !== CREATOR_USER_ID) throw new Error('Tài khoản này không có quyền quản trị.');
+      const content = { characters: getPublicCharacterData() };
+      const { error } = await supabaseClient.from('site_content').upsert({
+        id: 1,
+        content,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (error) throw error;
+    }
+
+    async function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
@@ -1396,7 +1456,9 @@
     // =========================================================================
     // 2. KHỞI TẠO TRANG & HIỆU ỨNG SAO LẤP LÁNH
     // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
+      await restoreCreatorSession();
+      await loadCloudCharacters();
       // Tăng tổng lượt truy cập (không bao giờ reset)
       state.totalVisits = (state.totalVisits || 1284) + 1;
       saveState();
@@ -1680,34 +1742,70 @@
       }
     }
 
-    // Creator Mode (Toru)
+    // Creator Mode (Toru) — xác thực bằng Supabase Auth, không dùng mật khẩu hardcode.
     function openCreatorAuthModal() {
       document.getElementById('creator-login-form').classList.toggle('hidden', state.isCreator);
       document.getElementById('creator-active-panel').classList.toggle('hidden', !state.isCreator);
       openModal('modal-creator-auth');
     }
 
-    function verifyCreatorPassword() {
-      const pass = document.getElementById('creator-pass-input').value;
-      if (pass === 'toru2026') {
+    async function verifyCreatorPassword() {
+      const email = document.getElementById('creator-email-input').value.trim();
+      const password = document.getElementById('creator-pass-input').value;
+      if (!email || !password) {
+        showToast('Bồ nhập email và mật khẩu quản trị nha!', 'warn');
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data.user?.id !== CREATOR_USER_ID) {
+          await supabaseClient.auth.signOut();
+          throw new Error('Tài khoản này không được cấp quyền Creator.');
+        }
         state.isCreator = true;
+        const { data: row, error: readError } = await supabaseClient
+          .from('site_content').select('content').eq('id', 1).maybeSingle();
+        if (readError) throw readError;
+        if (Array.isArray(row?.content?.characters) && row.content.characters.length) {
+          const localById = new Map(state.characters.map(c => [c.id, c]));
+          state.characters = row.content.characters.map(remote => ({ ...(localById.get(remote.id) || {}), ...remote }));
+        } else {
+          // Lần đầu sử dụng: đưa danh sách nhân vật mặc định hiện có lên cloud.
+          await saveCloudCharacters();
+        }
         saveState();
         updateCreatorVisibility();
         renderAll();
         closeModal('modal-creator-auth');
-        showToast('Chào mừng Toru! Đã mở khóa toàn bộ quyền chỉnh sửa.');
-      } else {
-        showToast('Mật khẩu chưa đúng rồi (gợi ý: toru2026)', 'warn');
+        showToast('Đăng nhập thành công! Danh sách Character đã đồng bộ.');
+      } catch (error) {
+        state.isCreator = false;
+        showToast(error.message || 'Đăng nhập thất bại. Bồ kiểm tra lại nha!', 'warn');
       }
     }
 
-    function disableCreatorMode() {
+    async function disableCreatorMode() {
+      try { await supabaseClient.auth.signOut(); } catch (error) { console.warn(error); }
       state.isCreator = false;
       saveState();
       updateCreatorVisibility();
       renderAll();
       closeModal('modal-creator-auth');
-      showToast('Đã tắt chế độ Creator.');
+      showToast('Đã đăng xuất quyền Creator.');
+    }
+
+    async function restoreCreatorSession() {
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        const user = data.session?.user;
+        state.isCreator = Boolean(user && user.id === CREATOR_USER_ID);
+        if (user && !state.isCreator) await supabaseClient.auth.signOut();
+        updateCreatorVisibility();
+      } catch (error) {
+        state.isCreator = false;
+        console.warn('Could not restore Creator session.', error);
+      }
     }
 
     function updateCreatorVisibility() {
@@ -3106,7 +3204,7 @@
       reader.readAsDataURL(file);
     }
 
-    function saveCharacterData() {
+    async function saveCharacterData() {
       if (!state.isCreator) return;
       const id = document.getElementById('edit-char-id').value;
       const name = document.getElementById('edit-char-name').value.trim();
@@ -3157,6 +3255,12 @@
       }
 
       saveState();
+      try {
+        await saveCloudCharacters();
+        showToast('Đã lưu Character lên website công khai!');
+      } catch (error) {
+        showToast('Chưa đồng bộ được lên cloud: ' + (error.message || 'Lỗi kết nối'), 'warn');
+      }
       renderAll();
       closeModal('modal-char-editor');
     }
