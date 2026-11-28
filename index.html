@@ -1667,7 +1667,7 @@ try {
         const { data: row, error: readError } = await supabaseClient
           .from('site_content').select('content').eq('id', 1).maybeSingle();
         if (readError) throw readError;
-        if (Array.isArray(row?.content?.characters) && row.content.characters.length) {
+        if (Array.isArray(row?.content?.characters)) {
           const localById = new Map(state.characters.map(c => [c.id, c]));
           state.characters = row.content.characters.map(remote => ({ ...(localById.get(remote.id) || {}), ...remote }));
         } else {
