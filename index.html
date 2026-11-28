@@ -1460,7 +1460,7 @@
       await restoreCreatorSession();
       await loadCloudCharacters();
       // Tăng tổng lượt truy cập (không bao giờ reset)
-      state.totalVisits = (state.totalVisits || 1284) + 1;
+      state.totalVisits = (Number(state.totalVisits) || 0) + 1;
       saveState();
 
       initStarfield();
