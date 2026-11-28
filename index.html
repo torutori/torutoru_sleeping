@@ -1406,7 +1406,8 @@ blogPosts: []
       if (error) throw error;
     }
 
-    function loadState() {
+    
+function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
 
@@ -1414,27 +1415,37 @@ blogPosts: []
       const parsed = JSON.parse(saved);
       const loaded = { ...defaultState, ...parsed };
 
-      // Xóa nhân vật mẫu
+      // Khôi phục danh sách tài khoản
+      loaded.accounts = parsed.accounts || {};
+
+      // Khôi phục Gmail đang đăng nhập
+      loaded.currentGmail = parsed.currentGmail || null;
+
+      // Nếu Gmail đang lưu không còn tài khoản tương ứng,
+      // tránh tạo trạng thái đăng nhập lỗi.
+      if (
+        loaded.currentGmail &&
+        !loaded.accounts[loaded.currentGmail]
+      ) {
+        loaded.currentGmail = null;
+      }
+
       loaded.characters = (loaded.characters || []).filter(c =>
         !['char_1', 'char_2', 'char_3', 'char_4'].includes(c.id)
       );
 
-      // Xóa bài Workshop mẫu
       loaded.workshop = (loaded.workshop || []).filter(w =>
         !['w1', 'w2', 'w3'].includes(w.id)
       );
 
-      // Xóa bài Blog mẫu
       loaded.blogPosts = (loaded.blogPosts || []).filter(p =>
         p.id !== 'b1'
       );
 
-      // Xóa bình luận Vote mẫu
       loaded.voteCallouts = (loaded.voteCallouts || []).filter(vc =>
         !/Mèo Con Mơ Màng|Sao Băng Nhỏ|sample/i.test(vc.author || '')
       );
 
-      // Xóa đăng ký sinh nhật mẫu
       loaded.userBirthdays = (loaded.userBirthdays || []).filter(u =>
         !/Mèo Con Mơ Màng|Sao Băng Nhỏ|sample/i.test(u.author || '')
       );
@@ -1442,7 +1453,7 @@ blogPosts: []
       return loaded;
     }
   } catch (e) {
-    console.warn('Fallback to default state:', e);
+    console.warn('Lỗi khôi phục dữ liệu:', e);
   }
 
   return JSON.parse(JSON.stringify(defaultState));
