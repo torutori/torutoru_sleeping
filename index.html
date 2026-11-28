@@ -3168,6 +3168,79 @@ try {
     // =========================================================================
     // 13. TIỆN ÍCH CHUNG (RENDER ALL, MODAL, CLIPBOARD, TOAST)
     // =========================================================================
+    function getDailyEnglishQuote() {
+  const quotes = [
+  "Believe in yourself and your dreams.",
+  "You are stronger than you think.",
+  "Every day is a new beginning.",
+  "Small steps lead to big changes.",
+  "Be your own kind of beautiful.",
+  "Make today a little brighter.",
+  "You deserve all the happiness.",
+  "Keep going, you're doing great!",
+  "Let your heart bloom freely.",
+  "Create your own sunshine.",
+  "One day at a time. One dream at a time.",
+  "You are enough, just as you are.",
+  "The best is yet to come.",
+  "Never stop chasing your dreams.",
+  "Your story is still being written.",
+  "Happiness begins with a grateful heart.",
+  "Stay soft, but never weak.",
+  "Be proud of how far you've come.",
+  "Everything happens for a reason.",
+  "Choose kindness, always.",
+  "You were born to shine.",
+  "Bloom at your own pace.",
+  "There is beauty in every little thing.",
+  "Don't forget to love yourself.",
+  "Your future is full of possibilities.",
+  "Trust the timing of your life.",
+  "Make yourself a priority.",
+  "You can do amazing things.",
+  "A gentle heart is a beautiful thing.",
+  "Dream big and dare to begin.",
+  "Let your light shine.",
+  "Keep growing, even in silence.",
+  "You deserve a life that feels good.",
+  "The world is better with you in it.",
+  "Be patient with yourself.",
+  "Turn your wounds into wisdom.",
+  "Find magic in ordinary moments.",
+  "You are allowed to start over.",
+  "Don't let yesterday take up today.",
+  "Your only limit is your mind.",
+  "Be the reason someone smiles today.",
+  "Life is made of little moments.",
+  "Believe that good things are coming.",
+  "You don't have to be perfect to be wonderful.",
+  "Take a breath and begin again.",
+  "Your dreams are worth fighting for.",
+  "Stay curious and keep exploring.",
+  "Make memories, not excuses.",
+  "Let yourself be happy.",
+  "There is always a reason to smile.",
+  "You are becoming who you are meant to be.",
+  "Everything you need is already within you.",
+  "A beautiful life starts with a beautiful mindset.",
+  "Keep your heart open to new possibilities.",
+  "You can rewrite your story anytime.",
+  "Some days are for growing, others are for resting.",
+  "Be gentle with your soul.",
+  "The little things are the big things.",
+  "You are doing better than you realize.",
+  "Someday, everything will make sense."
+];
+
+  const today = new Date().toLocaleDateString('en-CA');
+  let seed = 0;
+
+  for (let i = 0; i < today.length; i++) {
+    seed = (seed * 31 + today.charCodeAt(i)) >>> 0;
+  }
+
+  return quotes[seed % quotes.length];
+}
     function renderAll() {
       document.getElementById('total-visits-count').textContent = state.totalVisits.toLocaleString('vi-VN');
       document.getElementById('marquee-text').textContent = state.marquee;
