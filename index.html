@@ -818,7 +818,21 @@
       <img id="creator-about-avatar" src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80" alt="Toru" class="w-24 h-24 rounded-full mx-auto object-cover border-4 border-white/70 shadow-md mb-3" />
       <h3 class="text-xl font-semibold">Toru</h3>
       <p class="text-xs opacity-75 mb-3">Creator của Sleeping • Kẻ mộng mơ thích ngủ & viết Character AI</p>
+<!-- Khu vực QR chuyển khoản -->
+<div class="flex flex-col items-center gap-2 mb-4">
+  <div class="w-48 aspect-square rounded-2xl overflow-hidden glass-card border border-white/50 flex items-center justify-center">
+    <img id="creator-qr-image" src="" alt="QR chuyển khoản của Toru" class="hidden w-full h-full object-contain" />
+    <span id="creator-qr-placeholder" class="text-xs opacity-60 text-center p-4">
+      QR chuyển khoản sẽ hiển thị tại đây
+    </span>
+  </div>
 
+  <div class="flex items-center gap-2 w-full max-w-xs">
+    <button onclick="copyCreatorBankAccount()" class="accent-btn flex-1 px-4 py-2 rounded-full text-xs font-medium">
+      <i class="fa-solid fa-copy mr-1"></i> Copy số tài khoản
+    </button>
+  </div>
+</div>
       <div id="creator-about-bio" class="glass-card p-4 text-xs sm:text-sm leading-relaxed text-left whitespace-pre-line mb-4">
         Xin chào, mình là Toru! 🐾
         Cảm ơn cậu đã ghé thăm góc nhỏ màu tím pastel này. Tất cả các bé Character ở đây đều là tâm huyết mình tự lên cốt truyện và tinh chỉnh tính cách.
@@ -828,6 +842,18 @@
       <!-- Form chỉnh sửa chỉ dành cho Creator -->
       <div id="creator-bio-editor" class="creator-only hidden space-y-2.5 text-left border-t border-white/30 pt-3">
         <label class="block text-xs font-medium">Đổi ảnh đại diện Creator:</label>
+        <label class="block text-xs font-medium">Ảnh QR chuyển khoản:</label>
+<input type="file" accept="image/*" onchange="handleCreatorQR(event)" class="text-xs w-full" />
+
+<label class="block text-xs font-medium">Số tài khoản:</label>
+<input id="creator-bank-account-input" type="text"
+  placeholder="Nhập số tài khoản..."
+  class="w-full glass-input p-2.5 text-xs" />
+
+<label class="block text-xs font-medium">Ngân hàng (không bắt buộc):</label>
+<input id="creator-bank-name-input" type="text"
+  placeholder="Tên ngân hàng..."
+  class="w-full glass-input p-2.5 text-xs" />
         <input type="file" accept="image/*" onchange="handleCreatorBioAvatar(event)" class="text-xs w-full" />
         <label class="block text-xs font-medium">Chỉnh sửa lời giới thiệu:</label>
         <textarea id="creator-bio-textarea" rows="3" class="w-full glass-input p-2.5 text-xs"></textarea>
@@ -1718,13 +1744,39 @@ try {
       }
     }
 
-    function updateCreatorVisibility() {
-      document.querySelectorAll('.creator-only').forEach(el => {
-        el.classList.toggle('hidden', !state.isCreator);
-      });
-      document.getElementById('cover-creator-badge').textContent = state.isCreator ? 'Toru (Đang chỉnh sửa)' : 'Creator';
-      document.getElementById('header-creator-text').textContent = state.isCreator ? 'Toru: BẬT' : 'Toru Mode';
+   function updateCreatorVisibility() {
+  document.querySelectorAll('.creator-only').forEach(el => {
+    el.classList.toggle('hidden', !state.isCreator);
+  });
+
+  document.getElementById('cover-creator-badge').textContent =
+    state.isCreator ? 'Toru (Đang chỉnh sửa)' : 'Creator';
+
+  document.getElementById('header-creator-text').textContent =
+    state.isCreator ? 'Toru: BẬT' : 'Toru Mode';
+
+  // Hiển thị QR chuyển khoản
+  const qrImg = document.getElementById('creator-qr-image');
+  const qrPlaceholder = document.getElementById('creator-qr-placeholder');
+
+  if (qrImg && qrPlaceholder) {
+    if (state.creatorBio?.qrImage) {
+      qrImg.src = state.creatorBio.qrImage;
+      qrImg.classList.remove('hidden');
+      qrPlaceholder.classList.add('hidden');
+    } else {
+      qrImg.classList.add('hidden');
+      qrPlaceholder.classList.remove('hidden');
     }
+  }
+
+  // Đồng bộ số tài khoản và ngân hàng vào ô chỉnh sửa
+  const accountInput = document.getElementById('creator-bank-account-input');
+  const bankInput = document.getElementById('creator-bank-name-input');
+
+  if (accountInput) accountInput.value = state.creatorBio?.bankAccount || '';
+  if (bankInput) bankInput.value = state.creatorBio?.bankName || '';
+}
 
     // =========================================================================
     // 5. CHỈNH SỬA TRANG BÌA (CREATOR ONLY)
@@ -1929,12 +1981,61 @@ try {
       reader.readAsDataURL(file);
     }
 
-    function saveCreatorBio() {
-      state.creatorBio.text = document.getElementById('creator-bio-textarea').value;
-      document.getElementById('creator-about-bio').textContent = state.creatorBio.text;
-      saveState();
-      showToast('Đã cập nhật thông tin về Toru!');
-    }
+    function handleCreatorQR(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  const reader = new FileReader();
+
+  reader.onload = function(e) {
+    state.creatorBio.qrImage = e.target.result;
+
+    const img = document.getElementById('creator-qr-image');
+    const placeholder = document.getElementById('creator-qr-placeholder');
+
+    img.src = state.creatorBio.qrImage;
+    img.classList.remove('hidden');
+    placeholder.classList.add('hidden');
+
+    saveState();
+    showToast('Đã cập nhật ảnh QR!');
+  };
+
+  reader.readAsDataURL(file);
+}
+
+async function copyCreatorBankAccount() {
+  const account = state.creatorBio.bankAccount || '';
+
+  if (!account.trim()) {
+    showToast('Toru chưa cập nhật số tài khoản!', 'warn');
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(account);
+    showToast('Đã sao chép số tài khoản!');
+  } catch (error) {
+    showToast('Không thể sao chép số tài khoản!', 'warn');
+  }
+}
+
+function saveCreatorBio() {
+  state.creatorBio.text =
+    document.getElementById('creator-bio-textarea').value;
+
+  state.creatorBio.bankAccount =
+    document.getElementById('creator-bank-account-input').value.trim();
+
+  state.creatorBio.bankName =
+    document.getElementById('creator-bank-name-input').value.trim();
+
+  document.getElementById('creator-about-bio').textContent =
+    state.creatorBio.text;
+
+  saveState();
+  showToast('Đã cập nhật thông tin về Toru!');
+}
 
     // Giao diện & Chuỗi 7 ngày liên tục
     function openThemeCustomizeModal() {
