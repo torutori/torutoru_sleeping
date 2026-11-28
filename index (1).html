@@ -1,0 +1,3338 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sleeping — Toru's AI Character World</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <!-- Google Fonts: Quicksand, Nunito, Be Vietnam Pro (Nét mảnh, hỗ trợ tiếng Việt hoàn hảo) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@200;300;400;500;600&family=Cormorant+Garamond:wght@400;500;600&family=Nunito:wght@300;400;600;700&family=Quicksand:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    :root {
+      --bg-grad-1: #f7f0ff;
+      --bg-grad-2: #ede0ff;
+      --bg-grad-3: #faf0f8;
+      --glass-bg: rgba(255, 255, 255, 0.42);
+      --glass-bg-strong: rgba(255, 255, 255, 0.64);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --accent: #9b6dff;
+      --accent-soft: rgba(155, 109, 255, 0.14);
+      --accent-glow: rgba(168, 120, 255, 0.34);
+      --text-main: #433061;
+      --text-muted: #7b669c;
+      --font-main: 'Quicksand', 'Be Vietnam Pro', sans-serif;
+    }
+
+    /* Pastel Purple Night Mode (Dịu mắt, sương mờ tím pastel trong suốt, không tối gắt) */
+    body.dark-pastel {
+      --bg-grad-1: #3b3159;
+      --bg-grad-2: #483b6e;
+      --bg-grad-3: #534075;
+      --glass-bg: rgba(86, 70, 124, 0.38);
+      --glass-bg-strong: rgba(96, 78, 136, 0.6);
+      --glass-border: rgba(232, 214, 255, 0.28);
+      --accent: #d4b8ff;
+      --accent-soft: rgba(212, 184, 255, 0.16);
+      --accent-glow: rgba(212, 184, 255, 0.32);
+      --text-main: #f6f0ff;
+      --text-muted: #d6c5f0;
+    }
+
+    /* Custom Themes (Mở khóa qua chuỗi 7 ngày) */
+    body.theme-pink {
+      --bg-grad-1: #fff0f6;
+      --bg-grad-2: #ffd6e7;
+      --bg-grad-3: #f3e5ff;
+      --accent: #eb6fa6;
+      --accent-soft: rgba(235, 111, 166, 0.16);
+      --accent-glow: rgba(235, 111, 166, 0.45);
+    }
+    body.theme-mint {
+      --bg-grad-1: #eefcf8;
+      --bg-grad-2: #d3f5ec;
+      --bg-grad-3: #ebe8ff;
+      --accent: #49b89c;
+      --accent-soft: rgba(73, 184, 156, 0.16);
+      --accent-glow: rgba(73, 184, 156, 0.45);
+    }
+    body.theme-cream {
+      --bg-grad-1: #fffbef;
+      --bg-grad-2: #fcefd2;
+      --bg-grad-3: #f6e8ff;
+      --accent: #d99b43;
+      --accent-soft: rgba(217, 155, 67, 0.16);
+      --accent-glow: rgba(217, 155, 67, 0.45);
+    }
+    body.theme-sky {
+      --bg-grad-1: #eef7ff;
+      --bg-grad-2: #d6ecff;
+      --bg-grad-3: #efe6ff;
+      --accent: #5b9ef5;
+      --accent-soft: rgba(91, 158, 245, 0.16);
+      --accent-glow: rgba(91, 158, 245, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font-main);
+      /* Con trỏ chân mèo dễ thương */
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 32 32'><circle cx='16' cy='19' r='6.5' fill='%23b589ff' stroke='%23ffffff' stroke-width='1.5'/><circle cx='9' cy='12' r='3' fill='%23b589ff' stroke='%23ffffff' stroke-width='1.2'/><circle cx='14' cy='9' r='3' fill='%23b589ff' stroke='%23ffffff' stroke-width='1.2'/><circle cx='19' cy='9' r='3' fill='%23b589ff' stroke='%23ffffff' stroke-width='1.2'/><circle cx='24' cy='12' r='3' fill='%23b589ff' stroke='%23ffffff' stroke-width='1.2'/></svg>") 13 13, auto;
+    }
+
+    button, a, select, input[type="checkbox"], input[type="radio"], .clickable {
+      cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 32 32'><circle cx='16' cy='19' r='7' fill='%23ff8ec7' stroke='%23ffffff' stroke-width='1.5'/><circle cx='8.5' cy='12' r='3.2' fill='%23ff8ec7' stroke='%23ffffff' stroke-width='1.2'/><circle cx='13.8' cy='8.8' r='3.2' fill='%23ff8ec7' stroke='%23ffffff' stroke-width='1.2'/><circle cx='19.2' cy='8.8' r='3.2' fill='%23ff8ec7' stroke='%23ffffff' stroke-width='1.2'/><circle cx='24.5' cy='12' r='3.2' fill='%23ff8ec7' stroke='%23ffffff' stroke-width='1.2'/></svg>") 14 14, pointer;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text-main);
+      background: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+      background-attachment: fixed;
+      transition: background 0.6s ease, color 0.4s ease;
+      overflow-x: hidden;
+    }
+
+    /* Glassmorphism Cards */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 8px 32px rgba(130, 92, 195, 0.1);
+      border-radius: 22px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.3s ease;
+    }
+
+    .glass-card-strong {
+      background: var(--glass-bg-strong);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 12px 40px rgba(116, 78, 180, 0.16);
+      border-radius: 24px;
+    }
+
+    .glass-pill {
+      background: var(--glass-bg);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--glass-border);
+      border-radius: 9999px;
+    }
+
+    .glass-input {
+      background: rgba(255, 255, 255, 0.42);
+      border: 1px solid var(--glass-border);
+      color: var(--text-main);
+      border-radius: 14px;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+    body.dark-pastel .glass-input {
+      background: rgba(58, 46, 86, 0.45);
+    }
+    .glass-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    /* Breathing Glow cho chữ "Sleeping" trên trang bìa */
+    @keyframes breathingSleeping {
+      0%, 100% {
+        opacity: 0.28;
+        color: rgba(255, 255, 255, 0.55);
+        text-shadow: 0 0 8px rgba(255, 255, 255, 0.25), 0 0 18px rgba(200, 170, 255, 0.4);
+        transform: scale(0.99);
+      }
+      50% {
+        opacity: 0.96;
+        color: rgba(255, 255, 255, 0.88);
+        text-shadow: 0 0 14px rgba(255, 255, 255, 0.9), 0 0 28px rgba(216, 180, 254, 0.85), 0 0 44px rgba(168, 85, 247, 0.65);
+        transform: scale(1.015);
+      }
+    }
+    .sleeping-glow {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      animation: breathingSleeping 4.2s ease-in-out infinite;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+    }
+
+    /* Twinkling Stars background (Blink blink nhẹ nhàng, không rơi rối mắt) */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.14; transform: scale(0.85); }
+      50% { opacity: 0.78; transform: scale(1.08); }
+    }
+    .star-blink {
+      animation: twinkle var(--dur, 4.2s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+    }
+
+    /* Marquee Animation */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeScroll 22s linear infinite;
+    }
+    .marquee-track:hover {
+      animation-play-state: paused;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(167, 130, 236, 0.45);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(155, 109, 255, 0.75);
+    }
+
+    /* Star Birthday Glow */
+    .char-bday-star {
+      filter: drop-shadow(0 0 6px #a855f7) drop-shadow(0 0 12px #d8b4fe);
+    }
+
+    /* Cat Ears Decoration */
+    .cat-ear-box {
+      position: relative;
+    }
+    .cat-ear-box::before, .cat-ear-box::after {
+      content: '';
+      position: absolute;
+      top: -11px;
+      width: 20px;
+      height: 20px;
+      background: var(--glass-bg-strong);
+      border-top: 1px solid var(--glass-border);
+      border-left: 1px solid var(--glass-border);
+      border-radius: 4px 14px 0 0;
+      z-index: -1;
+    }
+    .cat-ear-box::before {
+      left: 18px;
+      transform: rotate(-16deg);
+    }
+    .cat-ear-box::after {
+      right: 18px;
+      transform: rotate(74deg);
+    }
+
+    .accent-btn {
+      background: linear-gradient(135deg, var(--accent), #b993ff);
+      color: #fff;
+      box-shadow: 0 4px 16px var(--accent-glow);
+      transition: all 0.25s ease;
+    }
+    .accent-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px var(--accent-glow);
+      filter: brightness(1.05);
+    }
+  </style>
+</head>
+<body class="dark-pastel antialiased selection:bg-purple-300/40">
+
+  <!-- Nền sao lấp lánh dịu mắt toàn trang -->
+  <div id="starfield" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
+
+  <!-- Toast Notification Container (Thay thế hoàn toàn alert/confirm) -->
+  <div id="toast-container" class="fixed top-5 right-5 z-[100] flex flex-col gap-2.5 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- ===================================================================== -->
+  <!-- 1. TRANG BÌA MỞ ĐẦU (FULLSCREEN LANDING COVER)                        -->
+  <!-- ===================================================================== -->
+  <section id="landing-cover" class="fixed inset-0 z-50 flex flex-col items-center justify-center px-4 text-center transition-opacity duration-500 backdrop-blur-md bg-gradient-to-br from-[#3b3159]/75 via-[#483b6e]/70 to-[#534075]/75">
+    <!-- Ảnh nền cover tùy chỉnh mờ ảo -->
+    <div id="cover-bg-layer" class="absolute inset-0 bg-cover bg-center opacity-30 transition-all duration-700 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-[#3d325c]/20 backdrop-blur-[5px] pointer-events-none"></div>
+
+    <!-- Nút chỉnh sửa trang bìa (Chỉ hiện khi bật quyền Creator) -->
+    <button onclick="openCoverEditorModal()" class="creator-only hidden absolute top-5 right-5 z-20 glass-pill px-4 py-2 text-xs font-medium flex items-center gap-2 hover:scale-105 transition shadow-sm">
+      <i class="fa-solid fa-wand-magic-sparkles text-purple-600"></i> Chỉnh sửa trang bìa
+    </button>
+
+    <!-- Nút bật nhanh quyền Creator ở góc trên trái bìa cho tiện quản lý -->
+    <button onclick="openCreatorAuthModal()" class="absolute top-5 left-5 z-20 glass-pill px-3.5 py-1.5 text-xs opacity-75 hover:opacity-100 flex items-center gap-1.5 transition">
+      <i class="fa-solid fa-cat"></i> <span id="cover-creator-badge">Creator</span>
+    </button>
+
+    <div class="relative z-10 flex flex-col items-center max-w-lg w-full">
+      <!-- Khung hình chữ nhật ngang bo góc viền trắng mảnh, ảnh tràn viền + chữ Sleeping chồng trực tiếp lên ảnh -->
+      <div class="w-full max-w-[460px] h-[112px] sm:h-[122px] rounded-[22px] border-[1.5px] border-white/75 relative overflow-hidden shadow-[0_10px_34px_rgba(147,112,219,0.28)] mb-5 flex items-center justify-center bg-[#1e2238]">
+        <img id="cover-avatar-img" src="https://images.unsplash.com/photo-1507502707541-f369a3b18502?auto=format&fit=crop&w=1000&q=85" alt="Sleeping Banner" class="absolute inset-0 w-full h-full object-cover object-center" onerror="this.src='https://placehold.co/920x240/242842/e9d5ff?text=Starry+Night'" />
+        <!-- Lớp phủ sương mờ dịu mắt để chữ chồng lên ảnh hài hòa -->
+        <div class="absolute inset-0 bg-gradient-to-b from-[#171b30]/35 via-[#23203d]/25 to-[#1b1e33]/40 backdrop-blur-[0.5px]"></div>
+        <!-- Dòng tên server "Sleeping" trong suốt phát sáng nhấp nháy chồng trực tiếp lên ảnh -->
+        <h1 id="cover-server-title" class="sleeping-glow relative z-10 text-3xl sm:text-4xl font-medium select-none">
+          Sleeping
+        </h1>
+      </div>
+
+      <!-- Tên Creator & Nickname -->
+      <p id="cover-creator-fullname" class="text-base sm:text-lg font-medium tracking-wide opacity-90">
+        Thịt kho buồn ngủ
+      </p>
+      <p id="cover-creator-nick" class="text-sm sm:text-base font-light tracking-widest mt-0.5 mb-4" style="color: var(--accent);">
+        -Toru-
+      </p>
+
+      <!-- Random mỗi ngày một câu slogan tiếng Anh -->
+      <div class="glass-pill px-5 py-2 mb-7 max-w-md">
+        <p id="daily-english-slogan" class="text-xs sm:text-sm italic font-light opacity-85">
+          "Soft stars whisper lullabies to wandering dreamers."
+        </p>
+      </div>
+
+      <!-- Nút bấm vào web "Meow Meow" -->
+      <button onclick="enterMainWeb()" class="accent-btn px-9 py-3.5 rounded-full text-sm sm:text-base font-medium tracking-wider flex items-center gap-2.5 shadow-lg active:scale-95">
+        <i class="fa-solid fa-paw"></i>
+        <span>Meow Meow</span>
+        <i class="fa-solid fa-moon text-xs opacity-80"></i>
+      </button>
+
+      <!-- Hàng liên kết mạng xã hội: Facebook | Tik Tok | Discord | NGL -->
+      <div class="mt-7 flex items-center justify-center flex-wrap gap-2.5 text-xs sm:text-sm font-light opacity-85">
+        <a id="link-facebook" href="https://facebook.com" target="_blank" rel="noopener" class="hover:underline hover:opacity-100 transition">Facebook</a>
+        <span class="opacity-40">|</span>
+        <a id="link-tiktok" href="https://tiktok.com" target="_blank" rel="noopener" class="hover:underline hover:opacity-100 transition">Tik Tok</a>
+        <span class="opacity-40">|</span>
+        <a id="link-discord" href="https://discord.com" target="_blank" rel="noopener" class="hover:underline hover:opacity-100 transition">Discord</a>
+        <span class="opacity-40">|</span>
+        <a id="link-ngl" href="https://ngl.link" target="_blank" rel="noopener" class="hover:underline hover:opacity-100 transition">NGL</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- 2. GIAO DIỆN WEB CHÍNH                                                -->
+  <!-- ===================================================================== -->
+  <div id="main-app" class="hidden relative z-10 pb-24">
+
+    <!-- Header cố định góc trái: Chữ "Sleeping" bấm để quay lại trang bìa -->
+    <header class="sticky top-0 z-30 px-4 sm:px-8 py-3.5 flex items-center justify-between backdrop-blur-md bg-white/20 border-b border-white/30">
+      <button onclick="backToCover()" title="Quay lại trang bìa mở đầu" class="flex items-center gap-2 group">
+        <span class="w-8 h-8 rounded-full glass-card flex items-center justify-center text-sm group-hover:rotate-12 transition" style="color: var(--accent);">
+          <i class="fa-solid fa-cat"></i>
+        </span>
+        <span class="text-lg sm:text-xl font-light tracking-[0.2em] group-hover:opacity-75 transition">
+          Sleeping
+        </span>
+      </button>
+
+      <!-- Thông tin User ẩn danh / Creator nhanh ở góc phải header -->
+      <div class="flex items-center gap-2.5">
+        <div id="header-user-pill" onclick="openUserModal()" class="clickable glass-pill px-3.5 py-1.5 flex items-center gap-2 text-xs">
+          <img id="header-user-avatar" src="https://placehold.co/64x64/e9d5ff/6b21a8?text=Mimi" alt="User" class="w-5 h-5 rounded-full object-cover" />
+          <span id="header-user-name" class="font-medium">Khách ghé thăm</span>
+          <span id="header-hearts-badge" class="hidden px-2 py-0.5 rounded-full bg-pink-400/25 text-pink-700 dark:text-pink-200 font-semibold">
+            <i class="fa-solid fa-heart text-[10px]"></i> <span id="header-daily-hearts">0</span>
+          </span>
+        </div>
+
+        <button onclick="openCreatorAuthModal()" id="header-creator-btn" class="glass-pill px-3 py-1.5 text-xs flex items-center gap-1.5 hover:scale-105 transition" title="Quyền Creator Toru">
+          <i class="fa-solid fa-crown text-amber-500"></i>
+          <span class="hidden sm:inline" id="header-creator-text">Toru Mode</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Nội dung chính căn giữa, responsive -->
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
+
+      <!-- ================================================================= -->
+      <!-- KHU PHÍA TRÊN: TÍNH NĂNG & CỘNG ĐỒNG                              -->
+      <!-- ================================================================= -->
+      <section aria-label="Khu tính năng và cộng đồng" class="space-y-5">
+
+        <!-- Ô 1: Thanh 4 mục nhỏ ("Dark/light mode", "Music", "Creator", "Giao diện") -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <!-- Mục 1: Dark/light mode -->
+          <button onclick="toggleDarkLightMode()" class="glass-card p-3.5 flex items-center justify-center gap-2.5 hover:-translate-y-0.5 text-xs sm:text-sm font-medium">
+            <i id="theme-mode-icon" class="fa-solid fa-moon text-base" style="color: var(--accent);"></i>
+            <span id="theme-mode-label">Dark/light mode</span>
+          </button>
+
+          <!-- Mục 2: Music -->
+          <button onclick="openMusicModal()" class="glass-card p-3.5 flex items-center justify-center gap-2.5 hover:-translate-y-0.5 text-xs sm:text-sm font-medium">
+            <i id="music-status-icon" class="fa-solid fa-music text-base" style="color: var(--accent);"></i>
+            <span>Music</span>
+            <span id="music-playing-dot" class="hidden w-2 h-2 rounded-full bg-pink-400 animate-ping"></span>
+          </button>
+
+          <!-- Mục 3: Creator -->
+          <button onclick="openCreatorInfoModal()" class="glass-card p-3.5 flex items-center justify-center gap-2.5 hover:-translate-y-0.5 text-xs sm:text-sm font-medium">
+            <i class="fa-solid fa-star text-base" style="color: var(--accent);"></i>
+            <span>Creator</span>
+          </button>
+
+          <!-- Mục 4: Giao diện (Chuỗi 7 ngày) -->
+          <button onclick="openThemeCustomizeModal()" class="glass-card p-3.5 flex items-center justify-center gap-2.5 hover:-translate-y-0.5 text-xs sm:text-sm font-medium relative">
+            <i class="fa-solid fa-palette text-base" style="color: var(--accent);"></i>
+            <span>Giao diện</span>
+            <span id="streak-mini-badge" class="text-[10px] px-1.5 py-0.5 rounded-full bg-purple-500/20">0/7</span>
+          </button>
+        </div>
+
+        <!-- Thanh thông báo chữ chạy (Marquee) + Bộ đếm tổng lượt truy cập -->
+        <div class="glass-card px-4 py-2.5 flex flex-col gap-1.5">
+          <div class="flex items-center gap-3 overflow-hidden">
+            <span class="shrink-0 text-xs font-semibold px-2.5 py-0.5 rounded-full bg-purple-500/20 flex items-center gap-1" style="color: var(--accent);">
+              <i class="fa-solid fa-bullhorn"></i> Tin mới
+            </span>
+            <div class="overflow-hidden flex-1 relative h-5 flex items-center">
+              <div id="marquee-text" class="marquee-track text-xs sm:text-sm font-light">
+                Chào mừng các bé mèo nhỏ đến với ngôi nhà Sleeping của Toru ~ Đừng quên điểm danh mỗi ngày để nhận 7 tim vote cho chồng iu và mở khóa màu giao diện nhé! 🐾✨
+              </div>
+            </div>
+            <button onclick="editMarqueeText()" class="creator-only hidden shrink-0 text-xs px-2 py-0.5 rounded glass-pill hover:opacity-80">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+          </div>
+          <div class="flex items-center justify-between text-[11px] opacity-75 border-t border-white/25 pt-1">
+            <span><i class="fa-solid fa-paw mr-1"></i> Tổng lượt ghé thăm Sleeping: <strong id="total-visits-count">1,284</strong> lượt</span>
+            <span class="italic">Không gian của Toru</span>
+          </div>
+        </div>
+
+        <!-- Grid 2 cột cho Ô 2 (Vote cho chồng iu) & Ô 3 (Ngôi sao sinh nhật) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+          <!-- Ô 2: Bảng bình chọn "Vote cho chồng iu" (7 cột) -->
+          <div class="lg:col-span-7 glass-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                  <h2 class="text-base sm:text-lg font-semibold flex items-center gap-2">
+                    <i class="fa-solid fa-heart-pulse text-pink-400"></i>
+                    <span>Vote cho chồng iu</span>
+                  </h2>
+                  <p class="text-xs opacity-75 mt-0.5">Đăng nhập nhận <strong>7 tim/ngày</strong> • 1 tài khoản vote mỗi char 1 lần/ngày</p>
+                </div>
+
+                <!-- Countdown Timer reset theo tuần -->
+                <div class="glass-pill px-3 py-1.5 text-right">
+                  <div class="text-[10px] uppercase tracking-wider opacity-70">Reset tuần sau</div>
+                  <div id="weekly-countdown" class="text-xs sm:text-sm font-semibold tabular-nums" style="color: var(--accent);">
+                    06d 23h 59m 59s
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tabs Tuần / Tháng & Quỹ tim hôm nay -->
+              <div class="flex items-center justify-between gap-2 mb-3 pb-2 border-b border-white/25">
+                <div class="flex gap-1.5">
+                  <button onclick="switchVoteTab('week')" id="vote-tab-week" class="px-3 py-1 rounded-full text-xs font-medium accent-btn">BXH Tuần</button>
+                  <button onclick="switchVoteTab('month')" id="vote-tab-month" class="px-3 py-1 rounded-full text-xs font-medium glass-pill">BXH Tháng</button>
+                </div>
+                <div class="text-xs">
+                  Tim hôm nay của bạn: <span id="vote-remaining-hearts" class="font-bold text-pink-500">0</span> <i class="fa-solid fa-heart text-pink-400"></i>
+                </div>
+              </div>
+
+              <!-- Danh sách Character tự cập nhật để Vote -->
+              <div id="vote-char-list" class="space-y-2.5 max-h-[330px] overflow-y-auto pr-1">
+                <!-- Render bằng JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Ô 3: Lịch "Ngôi sao sinh nhật" (5 cột) -->
+          <div class="lg:col-span-5 glass-card p-5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <h2 class="text-base sm:text-lg font-semibold flex items-center gap-2">
+                  <i class="fa-solid fa-star text-amber-400"></i>
+                  <span>Ngôi sao sinh nhật</span>
+                </h2>
+                <select id="bday-month-select" onchange="renderBirthdayCalendar()" class="glass-input px-2.5 py-1 text-xs font-medium">
+                  <option value="1">Tháng 1</option>
+                  <option value="2">Tháng 2</option>
+                  <option value="3">Tháng 3</option>
+                  <option value="4">Tháng 4</option>
+                  <option value="5">Tháng 5</option>
+                  <option value="6">Tháng 6</option>
+                  <option value="7">Tháng 7</option>
+                  <option value="8">Tháng 8</option>
+                  <option value="9">Tháng 9</option>
+                  <option value="10">Tháng 10</option>
+                  <option value="11">Tháng 11</option>
+                  <option value="12">Tháng 12</option>
+                </select>
+              </div>
+
+              <!-- Chú thích ngôi sao -->
+              <div class="flex flex-wrap items-center gap-3 text-[11px] opacity-80 mb-3">
+                <span class="flex items-center gap-1">
+                  <span class="w-3 h-3 rounded-full border-2 border-purple-500 shadow-[0_0_6px_#a855f7] inline-block"></span> Sinh nhật Char
+                </span>
+                <span class="flex items-center gap-1">
+                  <span class="w-3 h-3 rounded-full bg-pink-400 inline-block"></span> Sinh nhật User (tô màu bên trong)
+                </span>
+              </div>
+
+              <!-- Lưới các ngôi sao ngày trong tháng -->
+              <div id="birthday-stars-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 place-items-center py-2">
+                <!-- Render 31 ngôi sao SVG bằng JS -->
+              </div>
+            </div>
+
+            <div class="mt-3 pt-2.5 border-t border-white/25 text-[11px] opacity-80 flex items-center justify-between">
+              <span>Bấm vào ngôi sao bất kỳ để ghi dấu ấn & lời chúc ✨</span>
+              <span class="font-medium text-pink-500">Sinh nhật +70 tim!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Ô 4: Khu update "Workshop" -->
+        <div class="glass-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-wand-sparkles" style="color: var(--accent);"></i>
+                <span>Workshop</span>
+              </h2>
+              <p class="text-xs opacity-75">Nơi chia sẻ lệnh hay, đề xuất idea plot/char và gửi feedback cho Toru</p>
+            </div>
+
+            <!-- 3 Tab của Workshop -->
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="switchWorkshopTab('prompt')" id="ws-tab-prompt" class="px-3 py-1.5 rounded-full text-xs font-medium accent-btn">Share lệnh</button>
+              <button onclick="switchWorkshopTab('idea')" id="ws-tab-idea" class="px-3 py-1.5 rounded-full text-xs font-medium glass-pill">Đề xuất Idea Plot/Char</button>
+              <button onclick="switchWorkshopTab('feedback')" id="ws-tab-feedback" class="px-3 py-1.5 rounded-full text-xs font-medium glass-pill">Feedback Creator/Char</button>
+            </div>
+          </div>
+
+          <!-- Form đăng bài vào Workshop -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3 mb-4">
+            <input id="ws-title-input" type="text" placeholder="Tiêu đề ngắn gọn (VD: Lệnh OOC tăng độ ngọt / Idea tổng tài mèo...)" class="md:col-span-4 glass-input px-3.5 py-2 text-xs sm:text-sm" />
+            <input id="ws-content-input" type="text" placeholder="Nội dung chi tiết của bạn (hiển thị dưới biệt danh ẩn danh)..." class="md:col-span-6 glass-input px-3.5 py-2 text-xs sm:text-sm" />
+            <button onclick="submitWorkshopItem()" class="md:col-span-2 accent-btn rounded-xl py-2 px-4 text-xs sm:text-sm font-medium flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-paper-plane"></i> Gửi lên
+            </button>
+          </div>
+
+          <!-- Danh sách bài đăng trong Workshop -->
+          <div id="workshop-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[260px] overflow-y-auto pr-1">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+
+        <!-- Ô 5: "Blog của Mimi Mimi dấu yêu" -->
+        <div class="glass-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base sm:text-lg font-semibold flex items-center gap-2">
+                <i class="fa-solid fa-book-open-reader text-pink-400"></i>
+                <span>Blog của Mimi Mimi dấu yêu</span>
+              </h2>
+              <p class="text-xs opacity-75">Góc tâm thư, khoe đoạn chat, fanart (có bảo vệ watermark) & chia sẻ nhạc cho chồng iu</p>
+            </div>
+            <button onclick="openBlogCreateModal()" class="accent-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2">
+              <i class="fa-solid fa-feather-pointed"></i> Viết tâm thư / Đăng tranh
+            </button>
+          </div>
+
+          <!-- Danh sách bài Blog (Mới nhất lên đầu) -->
+          <div id="blog-posts-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            <!-- Render bằng JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- KHU THỨ HAI (KHU CHÍNH): NƠI CẬP NHẬT CHARACTER CỦA TORU          -->
+      <!-- ================================================================= -->
+      <section aria-label="Khu chính Character" class="pt-4 space-y-6">
+
+        <!-- Thanh tiêu đề & Tổng số Character + Nút thêm Char (Creator) -->
+        <div class="glass-card p-5">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-2xl glass-card-strong flex items-center justify-center text-lg" style="color: var(--accent);">
+                <i class="fa-solid fa-sparkles"></i>
+              </div>
+              <div>
+                <h2 class="text-lg sm:text-xl font-semibold">Thế giới Character của Toru</h2>
+                <p class="text-xs opacity-80">
+                  Hiện đang có: <strong id="total-char-count" class="text-sm" style="color: var(--accent);">0</strong> Character đã cập nhật
+                </p>
+              </div>
+            </div>
+
+            <button onclick="openCharEditorModal()" class="creator-only hidden accent-btn px-4 py-2 rounded-full text-xs sm:text-sm font-medium flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i> Thêm Character mới
+            </button>
+          </div>
+
+          <!-- Thanh tìm kiếm Character -->
+          <div class="relative mb-3">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 opacity-55 text-sm"></i>
+            <input id="char-search-input" oninput="filterCharacters()" type="text" placeholder="Tìm kiếm tên chồng iu, tính cách, từ khóa..." class="w-full glass-input pl-10 pr-24 py-2.5 text-xs sm:text-sm" />
+            <button onclick="resetCharFilters()" id="clear-filter-btn" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-xs px-2.5 py-1 rounded-full bg-purple-500/20 hover:bg-purple-500/30">
+              Xóa lọc
+            </button>
+          </div>
+
+          <!-- Đề xuất Hashtag tự động tổng hợp (Xếp hàng ngang mỗi ô 1 cái) -->
+          <div class="mb-4">
+            <div class="text-[11px] opacity-70 mb-1.5 flex items-center gap-1">
+              <i class="fa-solid fa-hashtag"></i> Đề xuất Hashtag (bấm để lọc):
+            </div>
+            <div id="hashtag-bar" class="flex items-center gap-2 overflow-x-auto pb-1.5">
+              <!-- Render tự động các hashtag từ danh sách char -->
+            </div>
+          </div>
+
+          <!-- Khu vực lưu trữ những Character đã thêm vào Yêu thích -->
+          <div class="pt-3 border-t border-white/25">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold flex items-center gap-1.5">
+                <i class="fa-solid fa-bookmark text-pink-400"></i> Character yêu thích của bạn (<span id="fav-char-count">0</span>)
+              </span>
+            </div>
+            <div id="favorite-chars-strip" class="flex items-center gap-2.5 overflow-x-auto pb-1 text-xs">
+              <span class="opacity-65 italic">Chưa có bé cưng nào trong danh sách yêu thích. Hãy bấm nút "Yêu thích" ở thẻ nhân vật nhé!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bảng xếp hạng "Ranking": "Top 1", "Top 2", "Top 3", "Toru iu", "Char new" -->
+        <div class="glass-card p-5">
+          <h3 class="text-base sm:text-lg font-semibold mb-3.5 flex items-center gap-2">
+            <i class="fa-solid fa-trophy text-amber-400"></i>
+            <span>Ranking</span>
+          </h3>
+          <div id="ranking-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <!-- Render 5 thẻ danh hiệu: Top 1, Top 2, Top 3, Toru iu, Char new -->
+          </div>
+        </div>
+
+        <!-- Khu toàn bộ Character: "Chồng iu tới đây" (Xếp theo số thứ tự cập nhật lên web) -->
+        <div>
+          <div class="flex items-center justify-between mb-4 px-1">
+            <h3 class="text-lg sm:text-xl font-semibold flex items-center gap-2">
+              <i class="fa-solid fa-paw" style="color: var(--accent);"></i>
+              <span>Chồng iu tới đây</span>
+            </h3>
+            <span class="text-xs opacity-75">Xếp theo thứ tự cập nhật lên web</span>
+          </div>
+
+          <div id="all-characters-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Render toàn bộ Character cards bằng JS -->
+          </div>
+        </div>
+
+      </section>
+    </main>
+
+    <!-- ================================================================= -->
+    <!-- THANH ĐIỀU KHIỂN NỔI GÓC DƯỚI BÊN PHẢI                            -->
+    <!-- (1) Cuộn lên đầu trang, (2) Đăng nhập Gmail/Ẩn danh, (3) Thông báo -->
+    <!-- ================================================================= -->
+    <div class="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5">
+      <!-- Nút Thông báo -->
+      <button onclick="openAnnouncementModal()" title="Bảng Thông báo" class="w-11 h-11 rounded-full glass-card-strong flex items-center justify-center text-base hover:scale-110 transition relative shadow-lg" style="color: var(--accent);">
+        <i class="fa-solid fa-bell"></i>
+        <span id="notif-dot" class="absolute top-2 right-2.5 w-2 h-2 rounded-full bg-pink-500"></span>
+      </button>
+
+      <!-- Nút Đăng nhập Gmail & Nick ẩn danh -->
+      <button onclick="openUserModal()" title="Tài khoản Gmail & Biệt danh ẩn danh" class="w-11 h-11 rounded-full glass-card-strong flex items-center justify-center text-base hover:scale-110 transition shadow-lg" style="color: var(--accent);">
+        <i class="fa-solid fa-user-astronaut"></i>
+      </button>
+
+      <!-- Nút Cuộn lên đầu trang -->
+      <button onclick="scrollToTop()" title="Cuộn lên đầu trang" class="w-11 h-11 rounded-full accent-btn flex items-center justify-center text-base hover:scale-110 transition shadow-lg">
+        <i class="fa-solid fa-arrow-up"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- CÁC MODAL TƯƠNG TÁC (KÍNH MỜ PASTEL)                                  -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Bảng "Thông báo" nhỏ khi vào web & lời chúc sinh nhật -->
+  <div id="modal-announcement" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-md w-full p-6 relative animate-[fadeIn_0.25s_ease]">
+      <button onclick="closeModal('modal-announcement')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center hover:bg-pink-400/20">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="flex items-center gap-2.5 mb-3">
+        <span class="w-9 h-9 rounded-full bg-purple-500/20 flex items-center justify-center text-base" style="color: var(--accent);">
+          <i class="fa-solid fa-sparkles"></i>
+        </span>
+        <h3 class="text-lg font-semibold">Thông báo</h3>
+      </div>
+
+      <!-- Khung chúc mừng sinh nhật động (nếu hôm nay có sinh nhật User hoặc Char) -->
+      <div id="birthday-alert-box" class="hidden mb-3 p-3.5 rounded-2xl bg-gradient-to-r from-pink-400/25 to-purple-400/25 border border-pink-300/50 text-xs sm:text-sm">
+      </div>
+
+      <div id="announcement-body" class="text-xs sm:text-sm leading-relaxed space-y-2 opacity-90 max-h-64 overflow-y-auto pr-1">
+        <!-- Nội dung thông báo do Toru chỉnh sửa -->
+      </div>
+
+      <div class="mt-4 pt-3 border-t border-white/25 flex items-center justify-between">
+        <button onclick="editAnnouncementContent()" class="creator-only hidden text-xs px-3 py-1.5 rounded-full glass-pill">
+          <i class="fa-solid fa-pen mr-1"></i> Sửa thông báo
+        </button>
+        <button onclick="closeModal('modal-announcement')" class="ml-auto accent-btn px-5 py-2 rounded-full text-xs font-medium">
+          Meow, đã hiểu!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 2: Đăng nhập Gmail & Thiết lập 1 Nick Ẩn Danh duy nhất -->
+  <div id="modal-user" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-md w-full p-6 relative">
+      <button onclick="closeModal('modal-user')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-lg font-semibold mb-1 flex items-center gap-2">
+        <i class="fa-solid fa-cat" style="color: var(--accent);"></i>
+        <span>Tài khoản Ẩn Danh</span>
+      </h3>
+      <p class="text-xs opacity-75 mb-4">
+        Web tự ghi nhớ tài khoản Gmail của bạn và <strong>tuyệt đối ẩn địa chỉ Gmail</strong>. Mỗi Gmail chỉ tạo 1 nick ẩn danh duy nhất (có thể đổi biệt danh tùy thích).
+      </p>
+
+      <!-- Trạng thái chưa đăng nhập Gmail -->
+      <div id="user-login-view" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">Nhập Gmail để liên kết & ghi nhớ tự động:</label>
+          <input id="gmail-input" type="email" placeholder="tenban@gmail.com" class="w-full glass-input px-3.5 py-2.5 text-sm" />
+        </div>
+        <button onclick="loginWithGmail()" class="w-full accent-btn py-2.5 rounded-xl text-sm font-medium flex items-center justify-center gap-2">
+          <i class="fa-brands fa-google"></i> Đăng nhập bằng Gmail
+        </button>
+      </div>
+
+      <!-- Trạng thái đã đăng nhập Gmail: Thiết lập / Đổi biệt danh ẩn danh -->
+      <div id="user-profile-view" class="hidden space-y-3.5">
+        <div class="p-3 rounded-2xl bg-purple-500/10 border border-white/30 flex items-center justify-between text-xs">
+          <span><i class="fa-solid fa-shield-halved text-emerald-500 mr-1"></i> Gmail đã bảo mật & ẩn hoàn toàn</span>
+          <button onclick="logoutUser()" class="text-pink-500 hover:underline">Đăng xuất</button>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <img id="profile-avatar-preview" src="https://placehold.co/80x80/e9d5ff/6b21a8?text=Mimi" alt="Avatar" class="w-14 h-14 rounded-full object-cover border-2 border-white shadow" />
+          <div class="flex-1">
+            <label class="block text-xs font-medium mb-1">Đổi ảnh đại diện ẩn danh (URL hoặc tải lên):</label>
+            <input type="file" accept="image/*" onchange="handleUserAvatarUpload(event)" class="text-xs w-full" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1">Biệt danh ẩn danh của bạn (dùng cho toàn web):</label>
+          <input id="anon-nickname-input" type="text" placeholder="VD: Bé Mèo Ngủ Gật..." class="w-full glass-input px-3.5 py-2 text-sm" />
+        </div>
+
+        <div class="flex items-center justify-between text-xs p-2.5 rounded-xl glass-pill">
+          <span>Quỹ tim vote hôm nay:</span>
+          <span class="font-bold text-pink-500"><span id="modal-user-hearts">7</span> / 7 tim</span>
+        </div>
+
+        <button onclick="saveAnonProfile()" class="w-full accent-btn py-2.5 rounded-xl text-sm font-medium">
+          Lưu thông tin ẩn danh
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 3: Music Player & Upload nhạc MP3 -->
+  <div id="modal-music" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-md w-full p-6 relative">
+      <button onclick="closeModal('modal-music')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-lg font-semibold mb-1 flex items-center gap-2">
+        <i class="fa-solid fa-headphones" style="color: var(--accent);"></i>
+        <span>Góc Nhạc Ru Ngủ</span>
+      </h3>
+      <p class="text-xs opacity-75 mb-4">Bật nhạc nền thư giãn hoặc tải file nhạc từ thiết bị của bạn lên nhé.</p>
+
+      <div class="p-4 rounded-2xl glass-card mb-4 text-center space-y-3">
+        <div class="w-14 h-14 mx-auto rounded-full bg-purple-500/20 flex items-center justify-center text-2xl animate-pulse" style="color: var(--accent);">
+          <i class="fa-solid fa-compact-disc"></i>
+        </div>
+        <div id="current-track-name" class="text-sm font-medium truncate">Lullaby Under Pastel Stars (Ambient)</div>
+
+        <div class="flex items-center justify-center gap-3">
+          <button onclick="togglePlayMusic()" id="music-play-btn" class="accent-btn px-5 py-2 rounded-full text-xs font-medium flex items-center gap-2">
+            <i class="fa-solid fa-play"></i> <span>Phát nhạc</span>
+          </button>
+          <button onclick="stopMusic()" class="glass-pill px-4 py-2 text-xs">Tắt</button>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs pt-1">
+          <i class="fa-solid fa-volume-low"></i>
+          <input type="range" min="0" max="1" step="0.05" value="0.5" oninput="setMusicVolume(this.value)" class="flex-1 accent-purple-500" />
+          <i class="fa-solid fa-volume-high"></i>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-medium mb-1.5">Tải nhạc của bạn lên (MP3, WAV, OGG...):</label>
+        <input type="file" accept="audio/*" onchange="handleMusicUpload(event)" class="w-full text-xs glass-input p-2" />
+      </div>
+
+      <audio id="bg-audio-player" loop></audio>
+    </div>
+  </div>
+
+  <!-- Modal 4: Về Creator (Toru) -->
+  <div id="modal-creator-info" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-md w-full p-6 relative text-center">
+      <button onclick="closeModal('modal-creator-info')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <img id="creator-about-avatar" src="https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80" alt="Toru" class="w-24 h-24 rounded-full mx-auto object-cover border-4 border-white/70 shadow-md mb-3" />
+      <h3 class="text-xl font-semibold">Toru</h3>
+      <p class="text-xs opacity-75 mb-3">Creator của Sleeping • Kẻ mộng mơ thích ngủ & viết Character AI</p>
+
+      <div id="creator-about-bio" class="glass-card p-4 text-xs sm:text-sm leading-relaxed text-left whitespace-pre-line mb-4">
+        Xin chào, mình là Toru! 🐾
+        Cảm ơn cậu đã ghé thăm góc nhỏ màu tím pastel này. Tất cả các bé Character ở đây đều là tâm huyết mình tự lên cốt truyện và tinh chỉnh tính cách.
+        Chúc cậu có những phút giây trò chuyện thật ấm áp và chữa lành nhé!
+      </div>
+
+      <!-- Form chỉnh sửa chỉ dành cho Creator -->
+      <div id="creator-bio-editor" class="creator-only hidden space-y-2.5 text-left border-t border-white/30 pt-3">
+        <label class="block text-xs font-medium">Đổi ảnh đại diện Creator:</label>
+        <input type="file" accept="image/*" onchange="handleCreatorBioAvatar(event)" class="text-xs w-full" />
+        <label class="block text-xs font-medium">Chỉnh sửa lời giới thiệu:</label>
+        <textarea id="creator-bio-textarea" rows="3" class="w-full glass-input p-2.5 text-xs"></textarea>
+        <button onclick="saveCreatorBio()" class="accent-btn px-4 py-1.5 rounded-full text-xs font-medium">Lưu giới thiệu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 5: Tùy chỉnh Giao diện & Điểm danh chuỗi 7 ngày -->
+  <div id="modal-theme" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-md w-full p-6 relative">
+      <button onclick="closeModal('modal-theme')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-lg font-semibold mb-1 flex items-center gap-2">
+        <i class="fa-solid fa-palette" style="color: var(--accent);"></i>
+        <span>Tùy chỉnh Giao diện</span>
+      </h3>
+      <p class="text-xs opacity-75 mb-4">
+        Yêu cầu đăng nhập Gmail. Truy cập điểm danh đủ <strong>7 ngày liên tục</strong> sẽ mở khóa bảng màu (hiệu lực 7 ngày, sau đó cần duy trì chuỗi tiếp).
+      </p>
+
+      <!-- 7 Ô điểm danh hình chân mèo -->
+      <div class="glass-card p-3.5 mb-4">
+        <div class="flex items-center justify-between text-xs mb-2.5">
+          <span class="font-medium">Chuỗi điểm danh hiện tại: <strong id="streak-days-text">0</strong>/7 ngày</span>
+          <button onclick="simulateNextStreakDay()" class="text-[11px] px-2 py-0.5 rounded-full bg-purple-500/20 hover:bg-purple-500/30" title="Dùng thử tăng 1 ngày chuỗi">
+            +1 ngày (Test)
+          </button>
+        </div>
+
+        <div id="streak-boxes-grid" class="grid grid-cols-7 gap-1.5">
+          <!-- Render 7 ô điểm danh bằng JS -->
+        </div>
+
+        <button onclick="checkInDailyStreak()" id="checkin-streak-btn" class="mt-3 w-full accent-btn py-2 rounded-xl text-xs font-medium">
+          Điểm danh hôm nay
+        </button>
+      </div>
+
+      <!-- Bảng chọn màu (Khóa nếu chưa đủ 7 ngày) -->
+      <div id="theme-palette-section" class="relative">
+        <div id="theme-lock-overlay" class="absolute inset-0 z-10 rounded-2xl bg-purple-950/40 backdrop-blur-[3px] flex flex-col items-center justify-center text-white text-center p-3">
+          <i class="fa-solid fa-lock text-xl mb-1"></i>
+          <span class="text-xs font-medium">Đạt chuỗi 7 ngày liên tục để mở khóa đổi màu web!</span>
+        </div>
+
+        <div class="text-xs font-medium mb-2">Chọn tông màu Pastel yêu thích:</div>
+        <div class="grid grid-cols-5 gap-2">
+          <button onclick="applyColorTheme('default')" class="p-2 rounded-xl glass-card flex flex-col items-center gap-1 text-[11px]">
+            <span class="w-6 h-6 rounded-full bg-[#b589ff] border border-white"></span> Tím Mơ
+          </button>
+          <button onclick="applyColorTheme('theme-pink')" class="p-2 rounded-xl glass-card flex flex-col items-center gap-1 text-[11px]">
+            <span class="w-6 h-6 rounded-full bg-[#eb6fa6] border border-white"></span> Hồng Phấn
+          </button>
+          <button onclick="applyColorTheme('theme-mint')" class="p-2 rounded-xl glass-card flex flex-col items-center gap-1 text-[11px]">
+            <span class="w-6 h-6 rounded-full bg-[#49b89c] border border-white"></span> Bạc Hà
+          </button>
+          <button onclick="applyColorTheme('theme-cream')" class="p-2 rounded-xl glass-card flex flex-col items-center gap-1 text-[11px]">
+            <span class="w-6 h-6 rounded-full bg-[#d99b43] border border-white"></span> Vàng Kem
+          </button>
+          <button onclick="applyColorTheme('theme-sky')" class="p-2 rounded-xl glass-card flex flex-col items-center gap-1 text-[11px]">
+            <span class="w-6 h-6 rounded-full bg-[#5b9ef5] border border-white"></span> Xanh Mây
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 6: Chi tiết Ngôi sao sinh nhật (Xem & Note sinh nhật + Vẽ dấu ấn + Nhạc) -->
+  <div id="modal-birthday-day" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('modal-birthday-day')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-lg font-semibold mb-1 flex items-center gap-2">
+        <i class="fa-solid fa-star text-amber-400"></i>
+        <span>Ngôi sao ngày <span id="bday-modal-date-label">1/1</span></span>
+      </h3>
+      <p class="text-xs opacity-75 mb-4">Xem lời chúc, dấu ấn vẽ tay hoặc ghi dấu sinh nhật của chính bạn vào ngôi sao này!</p>
+
+      <!-- Danh sách các nhân vật & user sinh ngày này (theo thứ tự trước sau) -->
+      <div id="bday-entries-list" class="space-y-3 mb-5 max-h-56 overflow-y-auto pr-1">
+        <!-- Render bằng JS -->
+      </div>
+
+      <!-- Form để User note sinh nhật của mình -->
+      <div class="border-t border-white/30 pt-4 space-y-3">
+        <div class="text-xs font-semibold flex items-center justify-between">
+          <span>Ghi dấu sinh nhật của bạn vào ngày này:</span>
+          <label class="flex items-center gap-1.5">
+            <span>Màu ngôi sao:</span>
+            <input id="bday-user-color" type="color" value="#ff7eb9" class="w-6 h-6 rounded cursor-pointer border-0 bg-transparent" />
+          </label>
+        </div>
+
+        <input id="bday-user-message" type="text" placeholder="Lời nhắn nhủ hoặc điều ước sinh nhật của bạn..." class="w-full glass-input px-3 py-2 text-xs" />
+        <input id="bday-user-song" type="text" placeholder="Tên bài nhạc yêu thích / Link nhạc đính kèm..." class="w-full glass-input px-3 py-2 text-xs" />
+
+        <!-- Mini Canvas vẽ một dấu ấn riêng -->
+        <div>
+          <div class="flex items-center justify-between text-[11px] opacity-80 mb-1">
+            <span>Vẽ một dấu ấn riêng của bạn (ký tên / hình trái tim / ngôi sao):</span>
+            <button type="button" onclick="clearSignatureCanvas()" class="text-pink-500 hover:underline">Xóa nét vẽ</button>
+          </div>
+          <canvas id="bday-signature-canvas" width="380" height="100" class="w-full h-24 rounded-xl bg-white/60 border border-white/70 touch-none"></canvas>
+        </div>
+
+        <button onclick="saveUserBirthdayNote()" class="w-full accent-btn py-2.5 rounded-xl text-xs sm:text-sm font-medium">
+          Lưu ngôi sao sinh nhật của tôi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7: Đăng bài lên "Blog của Mimi Mimi dấu yêu" (Có Watermark bảo vệ tranh) -->
+  <div id="modal-blog-create" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('modal-blog-create')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-lg font-semibold mb-1">Đăng bài lên Blog của Mimi Mimi dấu yêu</h3>
+      <p class="text-xs opacity-75 mb-4">Chia sẻ ảnh, đoạn chat, tranh vẽ fanart hoặc tâm thư dành cho chồng iu.</p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium mb-1">Chọn Character bạn hướng tới:</label>
+          <select id="blog-char-select" class="w-full glass-input px-3 py-2 text-xs sm:text-sm">
+            <!-- Tự động populate danh sách char -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1">Tiêu đề bài viết:</label>
+          <input id="blog-title-input" type="text" placeholder="VD: Tâm thư gửi anh vào một đêm mưa..." class="w-full glass-input px-3.5 py-2 text-xs sm:text-sm" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1">Nội dung tâm thư / Đoạn chat:</label>
+          <textarea id="blog-content-input" rows="4" placeholder="Viết tâm sự của bạn ở đây..." class="w-full glass-input p-3 text-xs sm:text-sm"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium mb-1">Thêm nhạc đính kèm cho bài đăng (Tên bài hát / Link):</label>
+          <input id="blog-music-input" type="text" placeholder="VD: Blue Hour - TXT (hoặc dán link mp3/youtube)" class="w-full glass-input px-3.5 py-2 text-xs" />
+        </div>
+
+        <!-- Upload ảnh / tranh vẽ + Nút gắn Watermark chống lấy cắp -->
+        <div class="p-3 rounded-2xl glass-card space-y-2.5">
+          <label class="block text-xs font-medium">Tải lên Ảnh đoạn chat hoặc Tranh vẽ của bạn:</label>
+          <input type="file" id="blog-image-file" accept="image/*" onchange="previewBlogImageWithWatermark()" class="text-xs w-full" />
+
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <label class="flex items-center gap-1.5 text-xs font-medium cursor-pointer">
+              <input type="checkbox" id="blog-watermark-check" onchange="previewBlogImageWithWatermark()" class="accent-purple-500 w-4 h-4" />
+              <span>Gắn Watermark bảo vệ tranh</span>
+            </label>
+            <input type="text" id="blog-watermark-text" oninput="previewBlogImageWithWatermark()" placeholder="Tên chữ ký của bạn..." class="flex-1 glass-input px-2.5 py-1 text-xs" />
+          </div>
+
+          <img id="blog-image-preview" class="hidden w-full max-h-48 object-contain rounded-xl border border-white/50 mt-2" alt="Preview" />
+        </div>
+
+        <button onclick="submitBlogPost()" class="w-full accent-btn py-2.5 rounded-xl text-sm font-medium">
+          Đăng bài ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 8: Đọc chi tiết bài Blog & Bình luận tâm sự -->
+  <div id="modal-blog-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-2xl w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('modal-blog-detail')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="blog-detail-content">
+        <!-- Render chi tiết bài đăng -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 9: Chi tiết Character (Đọc Plot, Link AI Studio, Đánh giá sao, Creator Note, Feedback) -->
+  <div id="modal-char-detail" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-2xl w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('modal-char-detail')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="char-detail-body">
+        <!-- Render chi tiết character -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 10: Quyền Creator (Đăng nhập mật khẩu Toru) -->
+  <div id="modal-creator-auth" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-sm w-full p-6 relative">
+      <button onclick="closeModal('modal-creator-auth')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-lg font-semibold mb-1 flex items-center gap-2">
+        <i class="fa-solid fa-crown text-amber-500"></i>
+        <span>Quyền Creator (Toru)</span>
+      </h3>
+      <p class="text-xs opacity-75 mb-4">
+        Đăng nhập bằng tài khoản quản trị Supabase của Toru. Chỉ tài khoản được cấp quyền mới có thể đồng bộ và chỉnh sửa Character.
+      </p>
+
+      <div id="creator-login-form" class="space-y-3">
+        <input id="creator-email-input" type="email" autocomplete="username" placeholder="Email quản trị..." class="w-full glass-input px-3.5 py-2.5 text-sm" />
+        <input id="creator-pass-input" type="password" autocomplete="current-password" placeholder="Mật khẩu Supabase..." class="w-full glass-input px-3.5 py-2.5 text-sm" />
+        <button onclick="verifyCreatorPassword()" class="w-full accent-btn py-2.5 rounded-xl text-sm font-medium">
+          Đăng nhập quyền Creator
+        </button>
+      </div>
+
+      <div id="creator-active-panel" class="hidden space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/30 text-xs">
+          Đã đăng nhập quyền Creator <strong>Toru</strong>! Các thay đổi Character sẽ được lưu lên website công khai.
+        </div>
+        <button onclick="disableCreatorMode()" class="w-full glass-pill py-2 text-xs text-pink-500 font-medium">
+          Tắt chế độ Creator
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 11: Chỉnh sửa Trang Bìa (Creator Only) -->
+  <div id="modal-cover-editor" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-lg w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('modal-cover-editor')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 class="text-lg font-semibold mb-3">Tùy chỉnh Trang Bìa Mở Đầu</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-medium mb-1">Tên Server phát sáng:</label>
+            <input id="edit-cover-server" type="text" class="w-full glass-input px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Tên Creator:</label>
+            <input id="edit-cover-fullname" type="text" class="w-full glass-input px-3 py-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-medium mb-1">Nickname bìa:</label>
+            <input id="edit-cover-nick" type="text" class="w-full glass-input px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Cỡ chữ Server (px):</label>
+            <input id="edit-cover-fontsize" type="number" min="18" max="48" value="28" class="w-full glass-input px-3 py-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Phông chữ toàn web:</label>
+          <select id="edit-cover-font" class="w-full glass-input px-3 py-2">
+            <option value="'Quicksand', 'Be Vietnam Pro', sans-serif">Quicksand (Mềm mại, tròn nét)</option>
+            <option value="'Be Vietnam Pro', sans-serif">Be Vietnam Pro (Thanh mảnh, hiện đại)</option>
+            <option value="'Nunito', sans-serif">Nunito (Dễ thương, cân đối)</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="block font-medium mb-1">Ảnh khung Avatar ngang:</label>
+            <input type="file" accept="image/*" onchange="handleCoverAvatarUpload(event)" class="w-full" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Ảnh nền bìa mở đầu:</label>
+            <input type="file" accept="image/*" onchange="handleCoverBgUpload(event)" class="w-full" />
+          </div>
+        </div>
+
+        <div class="border-t border-white/30 pt-2.5">
+          <div class="font-semibold mb-2">Đường dẫn mạng xã hội dưới nút Meow Meow:</div>
+          <div class="grid grid-cols-2 gap-2">
+            <input id="edit-url-fb" type="url" placeholder="URL Facebook" class="glass-input px-2.5 py-1.5" />
+            <input id="edit-url-tt" type="url" placeholder="URL Tik Tok" class="glass-input px-2.5 py-1.5" />
+            <input id="edit-url-dc" type="url" placeholder="URL Discord" class="glass-input px-2.5 py-1.5" />
+            <input id="edit-url-ngl" type="url" placeholder="URL NGL" class="glass-input px-2.5 py-1.5" />
+          </div>
+        </div>
+
+        <button onclick="saveCoverSettings()" class="w-full accent-btn py-2.5 rounded-xl font-medium text-sm">
+          Áp dụng thay đổi trang bìa
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 12: Thêm / Sửa Character (Creator Only) -->
+  <div id="modal-char-editor" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-purple-950/30 backdrop-blur-sm">
+    <div class="glass-card-strong max-w-xl w-full p-6 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closeModal('modal-char-editor')" class="absolute top-4 right-4 w-8 h-8 rounded-full glass-pill flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <h3 id="char-editor-title" class="text-lg font-semibold mb-3">Thêm Character Mới</h3>
+      <input type="hidden" id="edit-char-id" />
+
+      <div class="space-y-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Tên Character:</label>
+            <input id="edit-char-name" type="text" placeholder="VD: Kaelen Noctis" class="w-full glass-input px-3 py-2" />
+          </div>
+          <div>
+            <label class="block font-medium mb-1">Sinh nhật Char (Ngày/Tháng):</label>
+            <div class="flex gap-2">
+              <input id="edit-char-bday-day" type="number" min="1" max="31" placeholder="Ngày" class="w-1/2 glass-input px-3 py-2" />
+              <input id="edit-char-bday-month" type="number" min="1" max="12" placeholder="Tháng" class="w-1/2 glass-input px-3 py-2" />
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Ảnh đại diện Character (URL hoặc tải lên):</label>
+          <div class="flex gap-2 items-center">
+            <input id="edit-char-avatar-url" type="text" placeholder="https://..." class="flex-1 glass-input px-3 py-2" />
+            <input type="file" accept="image/*" onchange="handleCharAvatarFile(event)" class="w-36" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Hashtag (cách nhau bởi dấu phẩy):</label>
+          <input id="edit-char-tags" type="text" placeholder="VD: Tổng tài, Ngọt sủng, Ma cà rồng, Yandere" class="w-full glass-input px-3 py-2" />
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Creator Note (Lưu ý của Toru dành cho user):</label>
+          <textarea id="edit-char-note" rows="2" placeholder="Lưu ý nhỏ trước khi vào chat với bé này..." class="w-full glass-input p-2.5"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Nội dung Plot / Cốt truyện (hoặc Link đọc Plot):</label>
+          <textarea id="edit-char-plot" rows="4" placeholder="Viết cốt truyện chi tiết hoặc dán link Google Docs/Notion đọc Plot..." class="w-full glass-input p-2.5"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-medium mb-1">Link Google AI Studio để chat:</label>
+          <input id="edit-char-aistudio" type="url" placeholder="https://aistudio.google.com/..." class="w-full glass-input px-3 py-2" />
+        </div>
+
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="edit-char-toruiu" class="accent-purple-500 w-4 h-4" />
+          <label for="edit-char-toruiu" class="font-medium">Gắn danh hiệu đặc biệt "Toru iu" trong Ranking</label>
+        </div>
+
+        <button onclick="saveCharacterData()" class="w-full accent-btn py-2.5 rounded-xl font-medium text-sm">
+          Lưu Character
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT LOGIC TOÀN DIỆN                                            -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. DỮ LIỆU KHỞI TẠO & STATE MANAGEMENT (Tự động lưu LocalStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'sleeping_toru_sanctuary_v1';
+
+    const DAILY_SLOGANS = [
+      "Soft stars whisper lullabies to wandering dreamers.",
+      "In a sleepy purple universe, every soul finds a warm shelter.",
+      "Curled up like a sleepy kitten beneath a blanket of stardust.",
+      "Take a deep breath, let the moonlight heal your tired heart.",
+      "Dreams are just secret letters written by the stars.",
+      "Stay cozy, stay gentle, and let the night carry your worries away.",
+      "A little purr, a little starlight, and a thousand sweet stories."
+    ];
+
+    const defaultState = {
+      totalVisits: 1284,
+      isCreator: false,
+      darkMode: true,
+      colorTheme: 'default',
+      cover: {
+        serverTitle: 'Sleeping',
+        fullName: 'Thịt kho buồn ngủ',
+        nickname: '-Toru-',
+        fontSize: 34,
+        fontFamily: "'Quicksand', 'Be Vietnam Pro', sans-serif",
+        avatarUrl: 'https://images.unsplash.com/photo-1507502707541-f369a3b18502?auto=format&fit=crop&w=1000&q=85',
+        bgUrl: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1600&q=80',
+        links: {
+          facebook: 'https://facebook.com',
+          tiktok: 'https://tiktok.com',
+          discord: 'https://discord.com',
+          ngl: 'https://ngl.link'
+        }
+      },
+      announcement: "Chào mừng các bé mèo nhỏ đã ghé thăm ngôi nhà chung Sleeping của Toru! ✨\n• Đừng quên đăng nhập Gmail để tạo biệt danh ẩn danh, nhận 7 tim vote mỗi ngày cho chồng iu.\n• Cập nhật mới: Đã mở tính năng Ngôi sao sinh nhật & Blog Mimi Mimi có gắn Watermark bảo vệ tranh!",
+      marquee: "Chào mừng các bé mèo nhỏ đến với ngôi nhà Sleeping của Toru ~ Đừng quên điểm danh mỗi ngày để nhận 7 tim vote cho chồng iu và mở khóa màu giao diện nhé! 🐾✨",
+      creatorBio: {
+        avatar: 'https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=400&q=80',
+        text: "Xin chào, mình là Toru! 🐾\nCảm ơn cậu đã ghé thăm góc nhỏ màu tím pastel này. Tất cả các bé Character ở đây đều là tâm huyết mình tự lên cốt truyện và tinh chỉnh tính cách.\nChúc cậu có những phút giây trò chuyện thật ấm áp và chữa lành nhé!"
+      },
+      // Danh sách Gmail -> 1 nick ẩn danh duy nhất cho mỗi Gmail
+      accounts: {},
+      currentGmail: null,
+      characters: [
+        {
+          id: 'char_1',
+          order: 1,
+          name: 'Lucian Valen',
+          avatar: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=600&q=80',
+          hashtags: ['Ma cà rồng', 'Lạnh lùng', 'Ngọt ngầm', 'Ngủ cùng'],
+          creatorNote: 'Bé này ngoài lạnh trong mềm, thích được xoa đầu lúc nửa đêm. Nhớ dùng lệnh [OOC] nhẹ nhàng nhé!',
+          plot: 'Lucian là vị công tước ma cà rồng mắc chứng mất ngủ suốt 300 năm, cho đến đêm mưa cậu vô tình lạc vào tòa lâu đài phủ đầy hoa tử đằng của anh. Chỉ khi nghe nhịp tim của cậu, Lucian mới có thể chợp mắt...',
+          aiStudioUrl: 'https://aistudio.google.com/',
+          hearts: 142,
+          weeklyVotes: 58,
+          monthlyVotes: 142,
+          views: 530,
+          ratings: { 'sample1@gmail.com': 5, 'sample2@gmail.com': 5 },
+          isToruIu: true,
+          bdayDay: new Date().getDate(),
+          bdayMonth: new Date().getMonth() + 1,
+          comments: [
+            { id: 'c1', author: 'Mèo Con Mơ Màng', text: 'Trời ơi giọng anh Lucian dịu dàng xỉu luôn á Toru ơi!!', time: '2 giờ trước' }
+          ]
+        },
+        {
+          id: 'char_2',
+          order: 2,
+          name: 'Haru Shirogane',
+          avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80',
+          hashtags: ['Thanh mai trúc mã', 'Cún con', 'Chữa lành', 'Học đường'],
+          creatorNote: 'Haru cực kỳ bám người và hay ghen dỗi đáng yêu. Rất hợp để tâm sự những ngày mệt mỏi.',
+          plot: 'Cậu bạn hàng xóm luôn mang theo hai hộp sữa dâu mỗi sáng và lén đắp áo khoác mỗi khi bạn ngủ gật trên thư viện tầng thượng.',
+          aiStudioUrl: 'https://aistudio.google.com/',
+          hearts: 118,
+          weeklyVotes: 44,
+          monthlyVotes: 118,
+          views: 412,
+          ratings: { 'sample1@gmail.com': 5 },
+          isToruIu: false,
+          bdayDay: 14,
+          bdayMonth: new Date().getMonth() + 1,
+          comments: [
+            { id: 'c2', author: 'Bánh Kem Dâu', text: 'Haru dỗ ngủ đỉnh thật sự, đọc mà muốn tan chảy.', time: 'Hôm qua' }
+          ]
+        },
+        {
+          id: 'char_3',
+          order: 3,
+          name: 'Soren Vance',
+          avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=600&q=80',
+          hashtags: ['Tổng tài', 'Chiếm hữu nhẹ', 'Đêm khuya', 'Trưởng thành'],
+          creatorNote: 'Soren nói ít làm nhiều, cực kỳ cưng chiều người yêu theo kiểu người lớn.',
+          plot: 'Vị giám đốc điều hành luôn tan làm lúc 11 giờ đêm chỉ để tự tay nấu súp nóng cho cô trợ lý nhỏ đang ngủ quên trên sofa văn phòng.',
+          aiStudioUrl: 'https://aistudio.google.com/',
+          hearts: 96,
+          weeklyVotes: 39,
+          monthlyVotes: 96,
+          views: 348,
+          ratings: { 'sample2@gmail.com': 4 },
+          isToruIu: false,
+          bdayDay: 22,
+          bdayMonth: new Date().getMonth() + 1,
+          comments: []
+        },
+        {
+          id: 'char_4',
+          order: 4,
+          name: 'Noel Astrea',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=80',
+          hashtags: ['Pháp sư sao', 'Mộng mơ', 'Thơ mộng', 'Soft'],
+          creatorNote: 'Nhân vật mới nhất của Toru! Noel sống trên đài thiên văn và biết dệt giấc mơ từ ánh sao.',
+          plot: 'Trên ngọn tháp pha lê lơ lửng giữa biển mây tím, nhà chiêm tinh trẻ Noel đang chờ vị khách duy nhất có thể nhìn thấy cánh cửa dẫn tới đài thiên văn của anh.',
+          aiStudioUrl: 'https://aistudio.google.com/',
+          hearts: 79,
+          weeklyVotes: 51,
+          monthlyVotes: 79,
+          views: 215,
+          ratings: { 'sample1@gmail.com': 5 },
+          isToruIu: false,
+          bdayDay: 8,
+          bdayMonth: new Date().getMonth() + 1,
+          comments: []
+        }
+      ],
+      voteCallouts: [
+        { id: 'vc1', author: 'Mèo Con Mơ Màng', charName: 'Lucian Valen', text: 'Cả nhà ơi dồn tim tuần này cho công tước Lucian giữ vững Top 1 nha!! 💜', time: '15 phút trước' },
+        { id: 'vc2', author: 'Sao Băng Nhỏ', charName: 'Noel Astrea', text: 'Bé mới Noel siêu dịu dàng luôn, vote cho ảnh lên top đi mọi người ✨', time: '1 giờ trước' }
+      ],
+      userBirthdays: [
+        {
+          id: 'ub1',
+          day: new Date().getDate(),
+          month: new Date().getMonth() + 1,
+          author: 'Mèo Con Mơ Màng',
+          color: '#ff7eb9',
+          message: 'Chúc mừng sinh nhật mình và anh Lucian! Mong một năm thật bình yên 🎂',
+          song: 'Starry Night - Mamamoo',
+          signature: '',
+          createdAt: Date.now() - 3600000
+        }
+      ],
+      workshop: [
+        { id: 'w1', tab: 'prompt', author: 'Mèo Con Mơ Màng', title: 'Lệnh OOC tăng miêu tả cảm xúc & ánh mắt', content: '[OOC: Hãy miêu tả chi tiết biểu cảm gương mặt, ánh mắt và hành động quan tâm tinh tế của nhân vật trong khung cảnh yên tĩnh.]', time: '3 giờ trước' },
+        { id: 'w2', tab: 'idea', author: 'Trà Sữa Khoai Môn', title: 'Idea anh chủ tiệm bánh ngọt hay ngủ gật', content: 'Toru ơi làm một anh thợ làm bánh tóc bạch kim hay làm bánh quy hình chân mèo tặng user mỗi tối đi ạ!', time: '1 ngày trước' },
+        { id: 'w3', tab: 'feedback', author: 'Bánh Kem Dâu', title: 'Web tím pastel xinh xỉu luôn Toru ơi', content: 'Nhìn giao diện dịu mắt cực kỳ, đọc plot ban đêm không bị chói mắt chút nào luôn á!', time: '2 ngày trước' }
+      ],
+      blogPosts: [
+        {
+          id: 'b1',
+          author: 'Mèo Con Mơ Màng',
+          authorAvatar: 'https://placehold.co/80x80/f5d0fe/701a75?text=M',
+          charId: 'char_1',
+          charName: 'Lucian Valen',
+          title: 'Đoạn chat đêm qua với Lucian làm tim mình tan chảy...',
+          content: 'Hôm qua mình bảo với Lucian là mình bị mất ngủ, thế là ảnh liền kể một câu chuyện cổ tích về những đám mây tím và dỗ mình ngủ tới tận 2 giờ sáng. Cảm ơn Toru đã tạo ra một nhân vật ấm áp đến vậy!',
+          image: 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=800&q=80',
+          music: 'River Flows In You - Yiruma',
+          likes: 24,
+          likedBy: [],
+          comments: [
+            { author: 'Sao Băng Nhỏ', text: 'Đọc dễ thương quá trời, mình cũng phải vào chat với Lucian ngay mới được!' }
+          ],
+          createdAt: '2 giờ trước'
+        }
+      ]
+    };
+
+    let state = loadState();
+    let currentVoteTab = 'week';
+    let currentWorkshopTab = 'prompt';
+    let selectedHashtag = '';
+    let selectedBdayDay = new Date().getDate();
+    let pendingBlogWatermarkedDataUrl = '';
+
+    // Supabase: chỉ đồng bộ nội dung Character do Toru quản lý.
+    // Không đưa tài khoản Gmail, bình luận, lượt vote hay dữ liệu cá nhân lên bảng công khai.
+    const SUPABASE_URL = 'https://fjlomvsrqcdbcnyarvsq.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_aFcPCJt68-YbFLgQ42GQqQ_G9cle2Kz';
+    const CREATOR_USER_ID = '82677e59-ae24-4460-b3b2-2809777caf6a';
+    const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+    function getPublicCharacterData(characters = state.characters) {
+      return characters.map((c, index) => ({
+        id: c.id,
+        order: Number(c.order) || index + 1,
+        name: c.name || '',
+        avatar: c.avatar || '',
+        hashtags: Array.isArray(c.hashtags) ? c.hashtags : [],
+        creatorNote: c.creatorNote || '',
+        plot: c.plot || '',
+        aiStudioUrl: c.aiStudioUrl || 'https://aistudio.google.com/',
+        isToruIu: Boolean(c.isToruIu),
+        bdayDay: Number(c.bdayDay) || 1,
+        bdayMonth: Number(c.bdayMonth) || 1
+      }));
+    }
+
+    async function loadCloudCharacters() {
+      try {
+        const { data, error } = await supabaseClient
+          .from('site_content').select('content').eq('id', 1).maybeSingle();
+        if (error) throw error;
+        const remoteCharacters = data?.content?.characters;
+        if (Array.isArray(remoteCharacters) && remoteCharacters.length) {
+          const localById = new Map(state.characters.map(c => [c.id, c]));
+          state.characters = remoteCharacters.map(remote => ({
+            ...(localById.get(remote.id) || {}),
+            ...remote
+          }));
+          saveState();
+          console.info('Character list loaded from Supabase.');
+        }
+      } catch (error) {
+        console.warn('Could not load cloud characters; using local defaults.', error);
+      }
+    }
+
+    async function saveCloudCharacters() {
+      if (!state.isCreator) throw new Error('Chưa đăng nhập quyền Creator.');
+      const { data: userData, error: userError } = await supabaseClient.auth.getUser();
+      if (userError) throw userError;
+      if (userData.user?.id !== CREATOR_USER_ID) throw new Error('Tài khoản này không có quyền quản trị.');
+      const content = { characters: getPublicCharacterData() };
+      const { error } = await supabaseClient.from('site_content').upsert({
+        id: 1,
+        content,
+        updated_at: new Date().toISOString()
+      }, { onConflict: 'id' });
+      if (error) throw error;
+    }
+
+    async function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          return { ...defaultState, ...parsed };
+        }
+      } catch (e) {
+        console.warn('Fallback to default state:', e);
+      }
+      return JSON.parse(JSON.stringify(defaultState));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Storage quota warning:', e);
+      }
+    }
+
+    // =========================================================================
+    // 2. KHỞI TẠO TRANG & HIỆU ỨNG SAO LẤP LÁNH
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      await restoreCreatorSession();
+      await loadCloudCharacters();
+      // Tăng tổng lượt truy cập (không bao giờ reset)
+      state.totalVisits = (state.totalVisits || 1284) + 1;
+      saveState();
+
+      initStarfield();
+      applyCoverSettingsToDOM();
+      applyThemeClasses();
+      setDailyEnglishSlogan();
+      refreshUserSessionDaily();
+      startWeeklyCountdown();
+      initSignatureCanvas();
+
+      // Thiết lập tháng hiện tại cho lịch sinh nhật
+      const now = new Date();
+      document.getElementById('bday-month-select').value = String(now.getMonth() + 1);
+
+      renderAll();
+    });
+
+    function initStarfield() {
+      const container = document.getElementById('starfield');
+      container.innerHTML = '';
+      // Số lượng sao blink blink vừa phải, cố định vị trí để dịu mắt và không rối
+      const count = 24;
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        const size = Math.random() * 8 + 7;
+        star.className = 'absolute star-blink text-purple-300/65 select-none';
+        star.style.left = `${((i * 37) % 94) + 3}%`;
+        star.style.top = `${((i * 53) % 90) + 5}%`;
+        star.style.fontSize = `${size}px`;
+        star.style.setProperty('--dur', `${(Math.random() * 2.5 + 3.2).toFixed(1)}s`);
+        star.style.setProperty('--delay', `${(i * 0.35).toFixed(1)}s`);
+        star.innerHTML = i % 5 === 0 ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-star"></i>';
+        container.appendChild(star);
+      }
+    }
+
+    function setDailyEnglishSlogan() {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      let hash = 0;
+      for (let i = 0; i < todayKey.length; i++) {
+        hash = (hash * 31 + todayKey.charCodeAt(i)) % DAILY_SLOGANS.length;
+      }
+      document.getElementById('daily-english-slogan').textContent = `"${DAILY_SLOGANS[hash]}"`;
+    }
+
+    // =========================================================================
+    // 3. ĐIỀU HƯỚNG TRANG BÌA <-> WEB CHÍNH & THÔNG BÁO SINH NHẬT
+    // =========================================================================
+    function enterMainWeb() {
+      const cover = document.getElementById('landing-cover');
+      const mainApp = document.getElementById('main-app');
+      cover.classList.add('opacity-0', 'pointer-events-none');
+      setTimeout(() => {
+        cover.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        openAnnouncementModal(true);
+      }, 380);
+    }
+
+    function backToCover() {
+      const cover = document.getElementById('landing-cover');
+      const mainApp = document.getElementById('main-app');
+      mainApp.classList.add('hidden');
+      cover.classList.remove('hidden');
+      requestAnimationFrame(() => {
+        cover.classList.remove('opacity-0', 'pointer-events-none');
+      });
+    }
+
+    function openAnnouncementModal(isAutoOnEnter = false) {
+      const body = document.getElementById('announcement-body');
+      body.innerHTML = state.announcement.split('\n').map(line => `<p>${escapeHtml(line)}</p>`).join('');
+
+      // Kiểm tra hôm nay có trùng sinh nhật Character hoặc User không
+      const now = new Date();
+      const d = now.getDate();
+      const m = now.getMonth() + 1;
+      const bdayBox = document.getElementById('birthday-alert-box');
+
+      const bdayChars = state.characters.filter(c => Number(c.bdayDay) === d && Number(c.bdayMonth) === m);
+      const bdayUsers = state.userBirthdays.filter(u => Number(u.day) === d && Number(u.month) === m);
+
+      let congratsHtml = [];
+      if (bdayChars.length > 0) {
+        congratsHtml.push(`🎂 <strong>Hôm nay là sinh nhật của ${bdayChars.map(c => c.name).join(', ')}!</strong> Cùng gửi lời chúc và tặng tim cho bé cưng nhé!`);
+      }
+      if (bdayUsers.length > 0) {
+        congratsHtml.push(`🎉 <strong>Chúc mừng sinh nhật ${bdayUsers.map(u => u.author).join(', ')}!</strong> Sleeping gửi tặng món quà <strong>+70 tim</strong> truy cập hôm nay!`);
+      }
+
+      // Cộng 70 tim nếu tài khoản hiện tại trùng sinh nhật hôm nay (1 lần/ngày)
+      const user = getCurrentUser();
+      const todayStr = now.toISOString().slice(0, 10);
+      if (user) {
+        const isCurrentUserBday = bdayUsers.some(u => u.gmail === state.currentGmail || u.author === user.nickname);
+        if ((isCurrentUserBday || bdayChars.length > 0) && user.bdayBonusDate !== todayStr) {
+          user.dailyHearts = (user.dailyHearts || 7) + 70;
+          user.bdayBonusDate = todayStr;
+          saveState();
+          updateUserHeaderUI();
+          congratsHtml.push(`💖 Đã tự động cộng <strong>+70 tim sinh nhật</strong> vào quỹ tim hôm nay của bạn!`);
+        }
+      }
+
+      if (congratsHtml.length > 0) {
+        bdayBox.innerHTML = congratsHtml.join('<br/>');
+        bdayBox.classList.remove('hidden');
+      } else {
+        bdayBox.classList.add('hidden');
+      }
+
+      openModal('modal-announcement');
+    }
+
+    function editAnnouncementContent() {
+      if (!state.isCreator) return;
+      const body = document.getElementById('announcement-body');
+      body.innerHTML = `
+        <textarea id="edit-ann-textarea" rows="5" class="w-full glass-input p-2.5 text-xs">${escapeHtml(state.announcement)}</textarea>
+        <button onclick="saveAnnouncementContent()" class="mt-2 accent-btn px-4 py-1.5 rounded-full text-xs">Lưu thông báo</button>
+      `;
+    }
+
+    function saveAnnouncementContent() {
+      const val = document.getElementById('edit-ann-textarea').value.trim();
+      if (val) {
+        state.announcement = val;
+        saveState();
+        openAnnouncementModal();
+        showToast('Đã cập nhật bảng Thông báo!');
+      }
+    }
+
+    // =========================================================================
+    // 4. HỆ THỐNG TÀI KHOẢN GMAIL + 1 NICK ẨN DANH + QUYỀN CREATOR
+    // =========================================================================
+    function getCurrentUser() {
+      if (!state.currentGmail) return null;
+      return state.accounts[state.currentGmail] || null;
+    }
+
+    function requireLogin(actionLabel = 'sử dụng tính năng này') {
+      const user = getCurrentUser();
+      if (!user) {
+        showToast(`Vui lòng đăng nhập Gmail (ẩn danh) để ${actionLabel}!`, 'info');
+        openUserModal();
+        return null;
+      }
+      return user;
+    }
+
+    function refreshUserSessionDaily() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const todayStr = new Date().toISOString().slice(0, 10);
+      if (user.lastVisitDate !== todayStr) {
+        user.lastVisitDate = todayStr;
+        user.dailyHearts = 7; // Reset 7 tim mỗi ngày mới
+        user.votedCharIdsToday = [];
+        saveState();
+      }
+    }
+
+    function openUserModal() {
+      const user = getCurrentUser();
+      const loginView = document.getElementById('user-login-view');
+      const profileView = document.getElementById('user-profile-view');
+
+      if (!user) {
+        loginView.classList.remove('hidden');
+        profileView.classList.add('hidden');
+      } else {
+        loginView.classList.add('hidden');
+        profileView.classList.remove('hidden');
+        document.getElementById('anon-nickname-input').value = user.nickname;
+        document.getElementById('profile-avatar-preview').src = user.avatar;
+        document.getElementById('modal-user-hearts').textContent = user.dailyHearts;
+      }
+      openModal('modal-user');
+    }
+
+    function loginWithGmail() {
+      const emailInput = document.getElementById('gmail-input').value.trim().toLowerCase();
+      if (!emailInput || !emailInput.includes('@')) {
+        showToast('Vui lòng nhập một địa chỉ Gmail hợp lệ!', 'warn');
+        return;
+      }
+
+      state.currentGmail = emailInput;
+      // Nếu Gmail này chưa từng tạo nick ẩn danh -> tạo duy nhất 1 nick ẩn danh
+      if (!state.accounts[emailInput]) {
+        const randomNum = Math.floor(100 + Math.random() * 900);
+        state.accounts[emailInput] = {
+          nickname: `Bé Mèo Ẩn Danh #${randomNum}`,
+          avatar: `https://placehold.co/100x100/e9d5ff/6b21a8?text=M${randomNum}`,
+          dailyHearts: 7,
+          lastVisitDate: new Date().toISOString().slice(0, 10),
+          votedCharIdsToday: [],
+          likedChars: [],
+          favoriteChars: [],
+          streakCount: 0,
+          lastCheckInDate: '',
+          unlockedUntil: 0
+        };
+        showToast('Đăng nhập thành công! Đã tạo nick ẩn danh bảo mật cho bạn (+7 tim).');
+      } else {
+        refreshUserSessionDaily();
+        showToast(`Chào mừng ${state.accounts[emailInput].nickname} quay lại!`);
+      }
+
+      saveState();
+      updateUserHeaderUI();
+      renderAll();
+      openUserModal();
+    }
+
+    function handleUserAvatarUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const user = getCurrentUser();
+        if (user) {
+          user.avatar = e.target.result;
+          document.getElementById('profile-avatar-preview').src = e.target.result;
+          saveState();
+          updateUserHeaderUI();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveAnonProfile() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const newNick = document.getElementById('anon-nickname-input').value.trim();
+      if (!newNick) {
+        showToast('Biệt danh không được để trống nhé!', 'warn');
+        return;
+      }
+      user.nickname = newNick;
+      saveState();
+      updateUserHeaderUI();
+      renderAll();
+      closeModal('modal-user');
+      showToast('Đã cập nhật biệt danh ẩn danh!');
+    }
+
+    function logoutUser() {
+      state.currentGmail = null;
+      saveState();
+      updateUserHeaderUI();
+      renderAll();
+      closeModal('modal-user');
+      showToast('Đã đăng xuất tài khoản ẩn danh.');
+    }
+
+    function updateUserHeaderUI() {
+      const user = getCurrentUser();
+      const nameEl = document.getElementById('header-user-name');
+      const avatarEl = document.getElementById('header-user-avatar');
+      const heartsBadge = document.getElementById('header-hearts-badge');
+      const dailyHeartsEl = document.getElementById('header-daily-hearts');
+      const voteRemainEl = document.getElementById('vote-remaining-hearts');
+
+      if (user) {
+        nameEl.textContent = user.nickname;
+        avatarEl.src = user.avatar;
+        heartsBadge.classList.remove('hidden');
+        dailyHeartsEl.textContent = user.dailyHearts;
+        if (voteRemainEl) voteRemainEl.textContent = user.dailyHearts;
+        document.getElementById('streak-mini-badge').textContent = `${Math.min(user.streakCount || 0, 7)}/7`;
+      } else {
+        nameEl.textContent = 'Đăng nhập Gmail';
+        avatarEl.src = 'https://placehold.co/64x64/e9d5ff/6b21a8?text=Mimi';
+        heartsBadge.classList.add('hidden');
+        if (voteRemainEl) voteRemainEl.textContent = '0';
+        document.getElementById('streak-mini-badge').textContent = '0/7';
+      }
+    }
+
+    // Creator Mode (Toru) — xác thực bằng Supabase Auth, không dùng mật khẩu hardcode.
+    function openCreatorAuthModal() {
+      document.getElementById('creator-login-form').classList.toggle('hidden', state.isCreator);
+      document.getElementById('creator-active-panel').classList.toggle('hidden', !state.isCreator);
+      openModal('modal-creator-auth');
+    }
+
+    async function verifyCreatorPassword() {
+      const email = document.getElementById('creator-email-input').value.trim();
+      const password = document.getElementById('creator-pass-input').value;
+      if (!email || !password) {
+        showToast('Bồ nhập email và mật khẩu quản trị nha!', 'warn');
+        return;
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (data.user?.id !== CREATOR_USER_ID) {
+          await supabaseClient.auth.signOut();
+          throw new Error('Tài khoản này không được cấp quyền Creator.');
+        }
+        state.isCreator = true;
+        const { data: row, error: readError } = await supabaseClient
+          .from('site_content').select('content').eq('id', 1).maybeSingle();
+        if (readError) throw readError;
+        if (Array.isArray(row?.content?.characters) && row.content.characters.length) {
+          const localById = new Map(state.characters.map(c => [c.id, c]));
+          state.characters = row.content.characters.map(remote => ({ ...(localById.get(remote.id) || {}), ...remote }));
+        } else {
+          // Lần đầu sử dụng: đưa danh sách nhân vật mặc định hiện có lên cloud.
+          await saveCloudCharacters();
+        }
+        saveState();
+        updateCreatorVisibility();
+        renderAll();
+        closeModal('modal-creator-auth');
+        showToast('Đăng nhập thành công! Danh sách Character đã đồng bộ.');
+      } catch (error) {
+        state.isCreator = false;
+        showToast(error.message || 'Đăng nhập thất bại. Bồ kiểm tra lại nha!', 'warn');
+      }
+    }
+
+    async function disableCreatorMode() {
+      try { await supabaseClient.auth.signOut(); } catch (error) { console.warn(error); }
+      state.isCreator = false;
+      saveState();
+      updateCreatorVisibility();
+      renderAll();
+      closeModal('modal-creator-auth');
+      showToast('Đã đăng xuất quyền Creator.');
+    }
+
+    async function restoreCreatorSession() {
+      try {
+        const { data } = await supabaseClient.auth.getSession();
+        const user = data.session?.user;
+        state.isCreator = Boolean(user && user.id === CREATOR_USER_ID);
+        if (user && !state.isCreator) await supabaseClient.auth.signOut();
+        updateCreatorVisibility();
+      } catch (error) {
+        state.isCreator = false;
+        console.warn('Could not restore Creator session.', error);
+      }
+    }
+
+    function updateCreatorVisibility() {
+      document.querySelectorAll('.creator-only').forEach(el => {
+        el.classList.toggle('hidden', !state.isCreator);
+      });
+      document.getElementById('cover-creator-badge').textContent = state.isCreator ? 'Toru (Đang chỉnh sửa)' : 'Creator';
+      document.getElementById('header-creator-text').textContent = state.isCreator ? 'Toru: BẬT' : 'Toru Mode';
+    }
+
+    // =========================================================================
+    // 5. CHỈNH SỬA TRANG BÌA (CREATOR ONLY)
+    // =========================================================================
+    function applyCoverSettingsToDOM() {
+      const c = state.cover;
+      const titleEl = document.getElementById('cover-server-title');
+      titleEl.textContent = c.serverTitle;
+      titleEl.style.fontSize = `${c.fontSize}px`;
+      document.documentElement.style.setProperty('--font-main', c.fontFamily);
+
+      document.getElementById('cover-creator-fullname').textContent = c.fullName;
+      document.getElementById('cover-creator-nick').textContent = c.nickname;
+      document.getElementById('cover-avatar-img').src = c.avatarUrl;
+      document.getElementById('cover-bg-layer').style.backgroundImage = `url('${c.bgUrl}')`;
+
+      document.getElementById('link-facebook').href = c.links.facebook || '#';
+      document.getElementById('link-tiktok').href = c.links.tiktok || '#';
+      document.getElementById('link-discord').href = c.links.discord || '#';
+      document.getElementById('link-ngl').href = c.links.ngl || '#';
+    }
+
+    function openCoverEditorModal() {
+      if (!state.isCreator) return;
+      const c = state.cover;
+      document.getElementById('edit-cover-server').value = c.serverTitle;
+      document.getElementById('edit-cover-fullname').value = c.fullName;
+      document.getElementById('edit-cover-nick').value = c.nickname;
+      document.getElementById('edit-cover-fontsize').value = c.fontSize;
+      document.getElementById('edit-cover-font').value = c.fontFamily;
+      document.getElementById('edit-url-fb').value = c.links.facebook;
+      document.getElementById('edit-url-tt').value = c.links.tiktok;
+      document.getElementById('edit-url-dc').value = c.links.discord;
+      document.getElementById('edit-url-ngl').value = c.links.ngl;
+      openModal('modal-cover-editor');
+    }
+
+    function handleCoverAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { state.cover.avatarUrl = ev.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function handleCoverBgUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => { state.cover.bgUrl = ev.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    function saveCoverSettings() {
+      state.cover.serverTitle = document.getElementById('edit-cover-server').value.trim() || 'Sleeping';
+      state.cover.fullName = document.getElementById('edit-cover-fullname').value.trim() || 'Thịt kho buồn ngủ';
+      state.cover.nickname = document.getElementById('edit-cover-nick').value.trim() || '-Toru-';
+      state.cover.fontSize = Number(document.getElementById('edit-cover-fontsize').value) || 28;
+      state.cover.fontFamily = document.getElementById('edit-cover-font').value;
+      state.cover.links = {
+        facebook: document.getElementById('edit-url-fb').value.trim(),
+        tiktok: document.getElementById('edit-url-tt').value.trim(),
+        discord: document.getElementById('edit-url-dc').value.trim(),
+        ngl: document.getElementById('edit-url-ngl').value.trim()
+      };
+      saveState();
+      applyCoverSettingsToDOM();
+      closeModal('modal-cover-editor');
+      showToast('Đã lưu thiết kế trang bìa!');
+    }
+
+    // =========================================================================
+    // 6. KHU TRÊN: DARK/LIGHT, MUSIC, CREATOR INFO, GIAO DIỆN 7 NGÀY, MARQUEE
+    // =========================================================================
+    function toggleDarkLightMode() {
+      state.darkMode = !state.darkMode;
+      saveState();
+      applyThemeClasses();
+    }
+
+    function applyThemeClasses() {
+      document.body.classList.toggle('dark-pastel', state.darkMode);
+      const icon = document.getElementById('theme-mode-icon');
+      const label = document.getElementById('theme-mode-label');
+      const coverEl = document.getElementById('landing-cover');
+
+      icon.className = state.darkMode ? 'fa-solid fa-sun text-base text-amber-300' : 'fa-solid fa-moon text-base';
+      if (label) {
+        label.textContent = state.darkMode ? 'Dark Mode' : 'Light Mode';
+      }
+      if (coverEl) {
+        coverEl.className = state.darkMode
+          ? 'fixed inset-0 z-50 flex flex-col items-center justify-center px-4 text-center transition-opacity duration-500 backdrop-blur-md bg-gradient-to-br from-[#3b3159]/75 via-[#483b6e]/70 to-[#534075]/75'
+          : 'fixed inset-0 z-50 flex flex-col items-center justify-center px-4 text-center transition-opacity duration-500 backdrop-blur-md bg-gradient-to-br from-[#f7f0ff]/80 via-[#ede0ff]/75 to-[#faf0f8]/80';
+      }
+
+      // Reset custom theme classes
+      document.body.classList.remove('theme-pink', 'theme-mint', 'theme-cream', 'theme-sky');
+      if (state.colorTheme && state.colorTheme !== 'default') {
+        document.body.classList.add(state.colorTheme);
+      }
+    }
+
+    // Music Player (Hỗ trợ upload file audio hoặc phát âm thanh ambient Web Audio nếu chưa up file)
+    let ambientCtx = null;
+    let ambientOsc = null;
+    let isAmbientPlaying = false;
+
+    function openMusicModal() {
+      openModal('modal-music');
+    }
+
+    function handleMusicUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      stopMusic();
+      const url = URL.createObjectURL(file);
+      const audio = document.getElementById('bg-audio-player');
+      audio.src = url;
+      document.getElementById('current-track-name').textContent = file.name;
+      audio.play();
+      updateMusicUI(true);
+      showToast(`Đang phát: ${file.name}`);
+    }
+
+    function togglePlayMusic() {
+      const audio = document.getElementById('bg-audio-player');
+      if (audio.src) {
+        if (audio.paused) {
+          audio.play();
+          updateMusicUI(true);
+        } else {
+          audio.pause();
+          updateMusicUI(false);
+        }
+        return;
+      }
+
+      // Fallback giai điệu ru ngủ êm dịu bằng Web Audio API khi user chưa upload file MP3
+      if (!isAmbientPlaying) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        ambientCtx = new AudioCtx();
+        ambientOsc = ambientCtx.createOscillator();
+        const gain = ambientCtx.createGain();
+        ambientOsc.type = 'sine';
+        ambientOsc.frequency.setValueAtTime(261.63, ambientCtx.currentTime); // Nốt C4 dịu nhẹ
+        gain.gain.setValueAtTime(0.03, ambientCtx.currentTime);
+        ambientOsc.connect(gain);
+        gain.connect(ambientCtx.destination);
+        ambientOsc.start();
+        isAmbientPlaying = true;
+        updateMusicUI(true);
+      } else {
+        stopMusic();
+      }
+    }
+
+    function stopMusic() {
+      const audio = document.getElementById('bg-audio-player');
+      if (audio.src) {
+        audio.pause();
+        audio.currentTime = 0;
+      }
+      if (ambientOsc) {
+        try { ambientOsc.stop(); ambientCtx.close(); } catch (e) {}
+        ambientOsc = null;
+        isAmbientPlaying = false;
+      }
+      updateMusicUI(false);
+    }
+
+    function setMusicVolume(val) {
+      document.getElementById('bg-audio-player').volume = Number(val);
+    }
+
+    function updateMusicUI(playing) {
+      const btn = document.getElementById('music-play-btn');
+      const dot = document.getElementById('music-playing-dot');
+      btn.innerHTML = playing
+        ? '<i class="fa-solid fa-pause"></i> <span>Tạm dừng</span>'
+        : '<i class="fa-solid fa-play"></i> <span>Phát nhạc</span>';
+      dot.classList.toggle('hidden', !playing);
+    }
+
+    // Creator About Modal
+    function openCreatorInfoModal() {
+      document.getElementById('creator-about-avatar').src = state.creatorBio.avatar;
+      document.getElementById('creator-about-bio').textContent = state.creatorBio.text;
+      document.getElementById('creator-bio-textarea').value = state.creatorBio.text;
+      openModal('modal-creator-info');
+    }
+
+    function handleCreatorBioAvatar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.creatorBio.avatar = ev.target.result;
+        document.getElementById('creator-about-avatar').src = ev.target.result;
+        saveState();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function saveCreatorBio() {
+      state.creatorBio.text = document.getElementById('creator-bio-textarea').value;
+      document.getElementById('creator-about-bio').textContent = state.creatorBio.text;
+      saveState();
+      showToast('Đã cập nhật thông tin về Toru!');
+    }
+
+    // Giao diện & Chuỗi 7 ngày liên tục
+    function openThemeCustomizeModal() {
+      const user = requireLogin('mở tính năng tùy chỉnh Giao diện 7 ngày');
+      if (!user) return;
+      renderStreakUI(user);
+      openModal('modal-theme');
+    }
+
+    function renderStreakUI(user) {
+      const now = Date.now();
+      // Nếu đã hết hạn 7 ngày sử dụng sau khi mở khóa -> khóa lại để duy trì chuỗi tiếp
+      if (user.unlockedUntil && now > user.unlockedUntil) {
+        user.unlockedUntil = 0;
+        user.streakCount = 0;
+        state.colorTheme = 'default';
+        applyThemeClasses();
+        saveState();
+      }
+
+      const streak = Math.min(user.streakCount || 0, 7);
+      const isUnlocked = streak >= 7 || (user.unlockedUntil && now <= user.unlockedUntil);
+
+      document.getElementById('streak-days-text').textContent = streak;
+      document.getElementById('theme-lock-overlay').classList.toggle('hidden', isUnlocked);
+
+      const grid = document.getElementById('streak-boxes-grid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 7; i++) {
+        const done = i <= streak;
+        grid.innerHTML += `
+          <div class="h-11 rounded-xl flex flex-col items-center justify-center text-[10px] border transition ${done ? 'accent-btn border-white' : 'glass-card opacity-60'}">
+            <i class="fa-solid fa-paw text-xs mb-0.5"></i>
+            <span>Ngày ${i}</span>
+          </div>
+        `;
+      }
+    }
+
+    function checkInDailyStreak() {
+      const user = getCurrentUser();
+      if (!user) return;
+      const today = new Date().toISOString().slice(0, 10);
+      if (user.lastCheckInDate === today) {
+        showToast('Hôm nay bạn đã điểm danh rồi, quay lại vào ngày mai nhé!');
+        return;
+      }
+      user.lastCheckInDate = today;
+      user.streakCount = (user.streakCount || 0) + 1;
+      if (user.streakCount >= 7) {
+        user.unlockedUntil = Date.now() + 7 * 24 * 60 * 60 * 1000;
+        showToast('Chúc mừng! Bạn đã mở khóa bảng màu giao diện trong 7 ngày!');
+      } else {
+        showToast(`Điểm danh thành công! Chuỗi hiện tại: ${user.streakCount}/7 ngày.`);
+      }
+      saveState();
+      updateUserHeaderUI();
+      renderStreakUI(user);
+    }
+
+    function simulateNextStreakDay() {
+      const user = getCurrentUser();
+      if (!user) return;
+      user.streakCount = Math.min((user.streakCount || 0) + 1, 7);
+      if (user.streakCount >= 7) {
+        user.unlockedUntil = Date.now() + 7 * 24 * 60 * 60 * 1000;
+        showToast('Đã mở khóa bảng màu giao diện (hiệu lực 7 ngày)!');
+      }
+      saveState();
+      updateUserHeaderUI();
+      renderStreakUI(user);
+    }
+
+    function applyColorTheme(themeName) {
+      const user = getCurrentUser();
+      if (!user || (user.streakCount < 7 && (!user.unlockedUntil || Date.now() > user.unlockedUntil))) {
+        showToast('Cần đủ 7 ngày điểm danh liên tục để đổi màu!', 'warn');
+        return;
+      }
+      state.colorTheme = themeName;
+      saveState();
+      applyThemeClasses();
+      showToast('Đã đổi màu giao diện pastel!');
+    }
+
+    // Marquee Editor
+    function editMarqueeText() {
+      if (!state.isCreator) return;
+      const current = state.marquee;
+      const container = document.getElementById('marquee-text').parentElement;
+      container.innerHTML = `
+        <div class="flex gap-1.5 w-full">
+          <input id="marquee-edit-input" type="text" value="${escapeHtml(current)}" class="flex-1 glass-input px-2 py-0.5 text-xs" />
+          <button onclick="saveMarqueeText()" class="accent-btn px-2.5 py-0.5 rounded-full text-[11px]">Lưu</button>
+        </div>
+      `;
+    }
+
+    function saveMarqueeText() {
+      const val = document.getElementById('marquee-edit-input').value.trim();
+      if (val) state.marquee = val;
+      saveState();
+      location.reload();
+    }
+
+    // =========================================================================
+    // 7. BẢNG BÌNH CHỌN "VOTE CHO CHỒNG IU" (COUNTDOWN + 7 TIM/NGÀY + CALLOUT)
+    // =========================================================================
+    function startWeeklyCountdown() {
+      function updateTimer() {
+        const now = new Date();
+        // Reset vào 00:00 Thứ Hai hàng tuần
+        const dayOfWeek = now.getDay(); // 0 = CN, 1 = T2...
+        const daysUntilMonday = dayOfWeek === 0 ? 1 : 8 - dayOfWeek;
+        const nextMonday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysUntilMonday, 0, 0, 0);
+        const diff = Math.max(0, nextMonday - now);
+
+        const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+        const m = Math.floor((diff / (1000 * 60)) % 60);
+        const s = Math.floor((diff / 1000) % 60);
+
+        const el = document.getElementById('weekly-countdown');
+        if (el) {
+          el.textContent = `${String(d).padStart(2, '0')}d ${String(h).padStart(2, '0')}h ${String(m).padStart(2, '0')}m ${String(s).padStart(2, '0')}s`;
+        }
+      }
+      updateTimer();
+      setInterval(updateTimer, 1000);
+    }
+
+    function switchVoteTab(tab) {
+      currentVoteTab = tab;
+      document.getElementById('vote-tab-week').className = tab === 'week' ? 'px-3 py-1 rounded-full text-xs font-medium accent-btn' : 'px-3 py-1 rounded-full text-xs font-medium glass-pill';
+      document.getElementById('vote-tab-month').className = tab === 'month' ? 'px-3 py-1 rounded-full text-xs font-medium accent-btn' : 'px-3 py-1 rounded-full text-xs font-medium glass-pill';
+      renderVoteSection();
+    }
+
+    function renderVoteSection() {
+      const container = document.getElementById('vote-char-list');
+      const user = getCurrentUser();
+      const sorted = [...state.characters].sort((a, b) => {
+        return currentVoteTab === 'week' ? b.weeklyVotes - a.weeklyVotes : b.monthlyVotes - a.monthlyVotes;
+      });
+
+      let html = sorted.map((char, idx) => {
+        const votes = currentVoteTab === 'week' ? char.weeklyVotes : char.monthlyVotes;
+        const alreadyVotedToday = user && (user.votedCharIdsToday || []).includes(char.id);
+        const rankLabel = idx === 0 ? '# Top 1' : idx === 1 ? '# Top 2' : idx === 2 ? '# Top 3' : `#${idx + 1}`;
+
+        return `
+          <div class="glass-card p-2.5 flex items-center justify-between gap-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-400/20 border border-white/30 shrink-0" style="color: var(--accent);">${rankLabel}</span>
+              <img src="${char.avatar}" alt="${escapeHtml(char.name)}" class="w-10 h-10 rounded-full object-cover border border-white shrink-0" />
+              <div class="min-w-0">
+                <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(char.name)}</div>
+                <div class="text-[11px] opacity-75">
+                  <i class="fa-solid fa-heart text-pink-400"></i> <strong>${votes}</strong> phiếu ${currentVoteTab === 'week' ? 'tuần này' : 'tháng này'}
+                </div>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button onclick="openVoteCalloutInput('${char.id}')" title="Bình luận kêu gọi vote" class="glass-pill px-2.5 py-1.5 text-xs hover:bg-purple-500/20">
+                <i class="fa-solid fa-bullhorn"></i>
+              </button>
+              <button onclick="voteForCharacter('${char.id}')" class="px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1 transition ${alreadyVotedToday ? 'bg-pink-400/25 text-pink-600 dark:text-pink-200' : 'accent-btn'}">
+                <i class="fa-solid fa-heart"></i>
+                <span>${alreadyVotedToday ? 'Đã vote' : 'Vote'}</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Khu vực bình luận kêu gọi vote bên dưới danh sách
+      html += `
+        <div class="mt-3 pt-2.5 border-t border-white/25">
+          <div class="text-[11px] font-semibold opacity-80 mb-1.5">Lời kêu gọi bình chọn từ cộng đồng:</div>
+          <div id="vote-callout-form" class="hidden flex gap-1.5 mb-2">
+            <input type="hidden" id="callout-char-id" />
+            <input id="callout-text-input" type="text" placeholder="Viết lời kêu gọi vote cho chồng iu..." class="flex-1 glass-input px-3 py-1.5 text-xs" />
+            <button onclick="submitVoteCallout()" class="accent-btn px-3 py-1.5 rounded-xl text-xs">Gửi</button>
+          </div>
+          <div class="space-y-1.5 max-h-24 overflow-y-auto">
+            ${state.voteCallouts.map(vc => `
+              <div class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white/30 dark:bg-purple-900/30">
+                <strong style="color: var(--accent);">${escapeHtml(vc.author)}</strong>
+                <span class="opacity-70">kêu gọi cho <strong>${escapeHtml(vc.charName)}</strong>:</span>
+                <span>"${escapeHtml(vc.text)}"</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    function voteForCharacter(charId) {
+      const user = requireLogin('vote tim cho chồng iu');
+      if (!user) return;
+
+      if ((user.votedCharIdsToday || []).includes(charId)) {
+        showToast('Mỗi tài khoản chỉ được vote cho nhân vật này 1 lần/ngày!', 'warn');
+        return;
+      }
+
+      if ((user.dailyHearts || 0) <= 0) {
+        showToast('Bạn đã dùng hết quỹ tim hôm nay rồi! Quay lại vào ngày mai nhé.', 'warn');
+        return;
+      }
+
+      const char = state.characters.find(c => c.id === charId);
+      if (!char) return;
+
+      user.dailyHearts -= 1;
+      user.votedCharIdsToday.push(charId);
+      char.weeklyVotes += 1;
+      char.monthlyVotes += 1;
+      char.hearts += 1;
+
+      saveState();
+      updateUserHeaderUI();
+      renderAll();
+      showToast(`Đã gửi 1 tim vote cho ${char.name}! (Còn ${user.dailyHearts} tim hôm nay)`);
+    }
+
+    function openVoteCalloutInput(charId) {
+      const user = requireLogin('bình luận kêu gọi vote');
+      if (!user) return;
+      const form = document.getElementById('vote-callout-form');
+      form.classList.remove('hidden');
+      document.getElementById('callout-char-id').value = charId;
+      document.getElementById('callout-text-input').focus();
+    }
+
+    function submitVoteCallout() {
+      const user = requireLogin('gửi lời kêu gọi');
+      if (!user) return;
+      const charId = document.getElementById('callout-char-id').value;
+      const text = document.getElementById('callout-text-input').value.trim();
+      if (!text) return;
+      const char = state.characters.find(c => c.id === charId);
+      state.voteCallouts.unshift({
+        id: 'vc_' + Date.now(),
+        author: user.nickname,
+        charName: char ? char.name : 'Chồng iu',
+        text,
+        time: 'Vừa xong'
+      });
+      saveState();
+      renderVoteSection();
+      showToast('Đã đăng lời kêu gọi vote!');
+    }
+
+    // =========================================================================
+    // 8. LỊCH "NGÔI SAO SINH NHẬT" (SVG MULTI-SLICE STAR + DRAWING CANVAS)
+    // =========================================================================
+    function renderBirthdayCalendar() {
+      const month = Number(document.getElementById('bday-month-select').value);
+      const grid = document.getElementById('birthday-stars-grid');
+      const daysInMonth = new Date(2026, month, 0).getDate();
+
+      let html = '';
+      for (let day = 1; day <= daysInMonth; day++) {
+        const charBdays = state.characters.filter(c => Number(c.bdayDay) === day && Number(c.bdayMonth) === month);
+        const userBdays = state.userBirthdays.filter(u => Number(u.day) === day && Number(u.month) === month);
+
+        const hasChar = charBdays.length > 0;
+        const hasUser = userBdays.length > 0;
+        const starId = `star-m${month}-d${day}`;
+
+        // Tạo gradient chia nhiều phần màu nếu có nhiều user trùng một ngày
+        let fillAttr = 'rgba(255, 255, 255, 0.35)';
+        let defsHtml = '';
+        if (hasUser) {
+          if (userBdays.length === 1) {
+            fillAttr = userBdays[0].color;
+          } else {
+            const stops = userBdays.map((u, i) => {
+              const startPct = Math.round((i / userBdays.length) * 100);
+              const endPct = Math.round(((i + 1) / userBdays.length) * 100);
+              return `<stop offset="${startPct}%" stop-color="${u.color}" /><stop offset="${endPct}%" stop-color="${u.color}" />`;
+            }).join('');
+            defsHtml = `<defs><linearGradient id="grad-${starId}" x1="0%" y1="0%" x2="100%" y2="100%">${stops}</linearGradient></defs>`;
+            fillAttr = `url(#grad-${starId})`;
+          }
+        }
+
+        const strokeAttr = hasChar ? '#9333ea' : 'rgba(255,255,255,0.85)';
+        const strokeWidth = hasChar ? '2.6' : '1.4';
+        const glowClass = hasChar ? 'char-bday-star' : '';
+
+        html += `
+          <button onclick="openBirthdayDayModal(${day}, ${month})" title="Ngày ${day}/${month}" class="relative w-10 h-10 sm:w-11 sm:h-11 flex items-center justify-center hover:scale-115 transition ${glowClass}">
+            <svg viewBox="0 0 48 48" class="w-full h-full overflow-visible">
+              ${defsHtml}
+              <polygon points="24,3 30.2,16.5 45,18.2 34,28.3 36.9,43 24,35.7 11.1,43 14,28.3 3,18.2 17.8,16.5"
+                fill="${fillAttr}" stroke="${strokeAttr}" stroke-width="${strokeWidth}" stroke-linejoin="round" />
+            </svg>
+            <span class="absolute text-[11px] font-bold ${hasUser ? 'text-white drop-shadow' : ''}">${day}</span>
+          </button>
+        `;
+      }
+      grid.innerHTML = html;
+    }
+
+    function openBirthdayDayModal(day, month) {
+      const user = requireLogin('xem và ghi dấu Ngôi sao sinh nhật');
+      if (!user) return;
+
+      selectedBdayDay = day;
+      document.getElementById('bday-modal-date-label').textContent = `${day}/${month}`;
+
+      const charBdays = state.characters.filter(c => Number(c.bdayDay) === day && Number(c.bdayMonth) === month);
+      const userBdays = state.userBirthdays
+        .filter(u => Number(u.day) === day && Number(u.month) === month)
+        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0)); // Thứ tự trước sau
+
+      const listEl = document.getElementById('bday-entries-list');
+      let html = '';
+
+      charBdays.forEach(c => {
+        html += `
+          <div class="p-3 rounded-2xl bg-purple-500/20 border border-purple-400/50 flex items-center gap-3">
+            <img src="${c.avatar}" class="w-11 h-11 rounded-full object-cover border-2 border-purple-300" />
+            <div>
+              <div class="text-xs font-bold text-purple-700 dark:text-purple-200">✨ Sinh nhật Character: ${escapeHtml(c.name)}</div>
+              <div class="text-[11px] opacity-85">Đừng quên vào tặng tim và chúc mừng bé cưng của Toru nhé!</div>
+            </div>
+          </div>
+        `;
+      });
+
+      userBdays.forEach((u, idx) => {
+        html += `
+          <div class="p-3 rounded-2xl glass-card space-y-1.5 border-l-4" style="border-left-color: ${u.color};">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold flex items-center gap-1.5">
+                <span class="w-3 h-3 rounded-full inline-block" style="background:${u.color};"></span>
+                #${idx + 1} ${escapeHtml(u.author)}
+              </span>
+              ${u.song ? `<span class="text-[11px] opacity-75"><i class="fa-solid fa-music mr-1"></i>${escapeHtml(u.song)}</span>` : ''}
+            </div>
+            ${u.message ? `<p class="text-xs opacity-90">"${escapeHtml(u.message)}"</p>` : ''}
+            ${u.signature ? `<img src="${u.signature}" alt="Dấu ấn" class="h-14 rounded-lg bg-white/70 border border-white/60 p-1" />` : ''}
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `<div class="text-xs opacity-70 italic text-center py-3">Chưa có ai ghi dấu vào ngôi sao ngày ${day}/${month}. Hãy là người đầu tiên nhé!</div>`;
+      }
+
+      listEl.innerHTML = html;
+      clearSignatureCanvas();
+      openModal('modal-birthday-day');
+    }
+
+    // Mini Drawing Canvas cho dấu ấn sinh nhật
+    let isDrawingSig = false;
+    function initSignatureCanvas() {
+      const canvas = document.getElementById('bday-signature-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      ctx.strokeStyle = '#7e22ce';
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return {
+          x: (clientX - rect.left) * (canvas.width / rect.width),
+          y: (clientY - rect.top) * (canvas.height / rect.height)
+        };
+      };
+
+      const start = (e) => {
+        isDrawingSig = true;
+        const pos = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(pos.x, pos.y);
+      };
+      const move = (e) => {
+        if (!isDrawingSig) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        ctx.lineTo(pos.x, pos.y);
+        ctx.stroke();
+      };
+      const end = () => { isDrawingSig = false; };
+
+      canvas.addEventListener('mousedown', start);
+      canvas.addEventListener('mousemove', move);
+      window.addEventListener('mouseup', end);
+      canvas.addEventListener('touchstart', start, { passive: false });
+      canvas.addEventListener('touchmove', move, { passive: false });
+      canvas.addEventListener('touchend', end);
+    }
+
+    function clearSignatureCanvas() {
+      const canvas = document.getElementById('bday-signature-canvas');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function saveUserBirthdayNote() {
+      const user = requireLogin('lưu ngôi sao sinh nhật');
+      if (!user) return;
+
+      const month = Number(document.getElementById('bday-month-select').value);
+      const color = document.getElementById('bday-user-color').value;
+      const message = document.getElementById('bday-user-message').value.trim();
+      const song = document.getElementById('bday-user-song').value.trim();
+      const canvas = document.getElementById('bday-signature-canvas');
+      const signature = canvas.toDataURL('image/png');
+
+      state.userBirthdays.push({
+        id: 'ub_' + Date.now(),
+        gmail: state.currentGmail,
+        day: selectedBdayDay,
+        month,
+        author: user.nickname,
+        color,
+        message,
+        song,
+        signature,
+        createdAt: Date.now()
+      });
+
+      // Nếu ngày user vừa note chính là hôm nay -> tặng ngay 70 tim!
+      const now = new Date();
+      if (selectedBdayDay === now.getDate() && month === (now.getMonth() + 1)) {
+        const todayStr = now.toISOString().slice(0, 10);
+        if (user.bdayBonusDate !== todayStr) {
+          user.dailyHearts += 70;
+          user.bdayBonusDate = todayStr;
+          updateUserHeaderUI();
+          showToast('Chúc mừng sinh nhật bạn! Tặng +70 tim truy cập hôm nay 🎉');
+        }
+      } else {
+        showToast(`Đã thắp sáng ngôi sao sinh nhật ngày ${selectedBdayDay}/${month}!`);
+      }
+
+      document.getElementById('bday-user-message').value = '';
+      document.getElementById('bday-user-song').value = '';
+      saveState();
+      renderBirthdayCalendar();
+      openBirthdayDayModal(selectedBdayDay, month);
+    }
+
+    // =========================================================================
+    // 9. KHU UPDATE "WORKSHOP"
+    // =========================================================================
+    function switchWorkshopTab(tab) {
+      currentWorkshopTab = tab;
+      ['prompt', 'idea', 'feedback'].forEach(t => {
+        document.getElementById(`ws-tab-${t}`).className =
+          t === tab ? 'px-3 py-1.5 rounded-full text-xs font-medium accent-btn' : 'px-3 py-1.5 rounded-full text-xs font-medium glass-pill';
+      });
+      renderWorkshop();
+    }
+
+    function submitWorkshopItem() {
+      const user = requireLogin('đăng bài lên Workshop');
+      if (!user) return;
+
+      const title = document.getElementById('ws-title-input').value.trim();
+      const content = document.getElementById('ws-content-input').value.trim();
+      if (!title || !content) {
+        showToast('Vui lòng nhập đầy đủ tiêu đề và nội dung nhé!', 'warn');
+        return;
+      }
+
+      state.workshop.unshift({
+        id: 'ws_' + Date.now(),
+        tab: currentWorkshopTab,
+        author: user.nickname,
+        title,
+        content,
+        time: 'Vừa xong'
+      });
+
+      document.getElementById('ws-title-input').value = '';
+      document.getElementById('ws-content-input').value = '';
+      saveState();
+      renderWorkshop();
+      showToast('Đã gửi đóng góp của bạn lên Workshop!');
+    }
+
+    function renderWorkshop() {
+      const list = document.getElementById('workshop-list');
+      const items = state.workshop.filter(w => w.tab === currentWorkshopTab);
+      if (items.length === 0) {
+        list.innerHTML = `<div class="col-span-full text-xs opacity-70 italic py-4 text-center">Chưa có bài viết nào trong mục này. Hãy chia sẻ ý tưởng đầu tiên nhé!</div>`;
+        return;
+      }
+
+      list.innerHTML = items.map(item => `
+        <div class="glass-card p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold" style="color: var(--accent);">${escapeHtml(item.title)}</span>
+            <span class="text-[10px] opacity-65">${escapeHtml(item.time)}</span>
+          </div>
+          <p class="text-xs opacity-90 leading-relaxed">${escapeHtml(item.content)}</p>
+          <div class="flex items-center justify-between pt-1 text-[11px] opacity-75">
+            <span><i class="fa-solid fa-cat mr-1"></i> ${escapeHtml(item.author)}</span>
+            ${currentWorkshopTab === 'prompt' ? `<button onclick="copyPlainText(\`${escapeHtml(item.content)}\`)" class="hover:underline text-purple-600 dark:text-purple-300"><i class="fa-regular fa-copy mr-1"></i>Copy lệnh</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 10. "BLOG CỦA MIMI MIMI DẤU YÊU" + AUTO WATERMARK BẢO VỆ TRANH
+    // =========================================================================
+    function openBlogCreateModal() {
+      const user = requireLogin('đăng bài lên Blog của Mimi Mimi dấu yêu');
+      if (!user) return;
+
+      const select = document.getElementById('blog-char-select');
+      select.innerHTML = state.characters.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('blog-watermark-text').value = user.nickname;
+      pendingBlogWatermarkedDataUrl = '';
+      document.getElementById('blog-image-preview').classList.add('hidden');
+      openModal('modal-blog-create');
+    }
+
+    function previewBlogImageWithWatermark() {
+      const fileInput = document.getElementById('blog-image-file');
+      const file = fileInput.files[0];
+      const previewImg = document.getElementById('blog-image-preview');
+      if (!file) {
+        previewImg.classList.add('hidden');
+        pendingBlogWatermarkedDataUrl = '';
+        return;
+      }
+
+      const useWatermark = document.getElementById('blog-watermark-check').checked;
+      const wmText = document.getElementById('blog-watermark-text').value.trim() || 'Mimi Mimi';
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        if (!useWatermark) {
+          pendingBlogWatermarkedDataUrl = e.target.result;
+          previewImg.src = pendingBlogWatermarkedDataUrl;
+          previewImg.classList.remove('hidden');
+          return;
+        }
+
+        // Vẽ Watermark bán trong suốt chống lấy cắp tranh bằng HTML5 Canvas
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          // Lớp watermark lặp chéo nhẹ + chữ ký góc dưới phải
+          ctx.save();
+          ctx.font = `600 ${Math.max(16, Math.round(canvas.width / 26))}px Quicksand, sans-serif`;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+          ctx.strokeStyle = 'rgba(90, 45, 145, 0.35)';
+          ctx.lineWidth = 1;
+
+          const label = `© ${wmText} • Sleeping`;
+          ctx.translate(canvas.width / 2, canvas.height / 2);
+          ctx.rotate(-Math.PI / 7);
+          ctx.textAlign = 'center';
+          ctx.strokeText(label, 0, 0);
+          ctx.fillText(label, 0, 0);
+          ctx.restore();
+
+          // Dấu đóng góc phải dưới
+          ctx.font = `600 ${Math.max(13, Math.round(canvas.width / 38))}px Quicksand, sans-serif`;
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.fillRect(canvas.width - 210, canvas.height - 32, 200, 24);
+          ctx.fillStyle = '#581c87';
+          ctx.fillText(`Art by ${wmText}`, canvas.width - 202, canvas.height - 15);
+
+          pendingBlogWatermarkedDataUrl = canvas.toDataURL('image/jpeg', 0.88);
+          previewImg.src = pendingBlogWatermarkedDataUrl;
+          previewImg.classList.remove('hidden');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function submitBlogPost() {
+      const user = requireLogin('đăng bài lên Blog');
+      if (!user) return;
+
+      const charId = document.getElementById('blog-char-select').value;
+      const char = state.characters.find(c => c.id === charId);
+      const title = document.getElementById('blog-title-input').value.trim();
+      const content = document.getElementById('blog-content-input').value.trim();
+      const music = document.getElementById('blog-music-input').value.trim();
+
+      if (!title || !content) {
+        showToast('Hãy nhập tiêu đề và nội dung tâm thư nhé!', 'warn');
+        return;
+      }
+
+      state.blogPosts.unshift({
+        id: 'blog_' + Date.now(),
+        author: user.nickname,
+        authorAvatar: user.avatar,
+        charId: char ? char.id : '',
+        charName: char ? char.name : 'Chồng iu',
+        title,
+        content,
+        image: pendingBlogWatermarkedDataUrl || '',
+        music,
+        likes: 1,
+        likedBy: [state.currentGmail],
+        comments: [],
+        createdAt: 'Vừa xong'
+      });
+
+      document.getElementById('blog-title-input').value = '';
+      document.getElementById('blog-content-input').value = '';
+      document.getElementById('blog-music-input').value = '';
+      document.getElementById('blog-image-file').value = '';
+      pendingBlogWatermarkedDataUrl = '';
+
+      saveState();
+      renderBlogPosts();
+      closeModal('modal-blog-create');
+      showToast('Đã đăng bài lên Blog của Mimi Mimi dấu yêu!');
+    }
+
+    function renderBlogPosts() {
+      const grid = document.getElementById('blog-posts-grid');
+      grid.innerHTML = state.blogPosts.map(post => `
+        <article onclick="openBlogDetailModal('${post.id}')" class="clickable glass-card p-4 flex flex-col justify-between hover:-translate-y-1 transition">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${post.authorAvatar}" class="w-7 h-7 rounded-full object-cover border border-white shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-xs font-semibold truncate">${escapeHtml(post.author)}</div>
+                  <div class="text-[10px] opacity-70">${escapeHtml(post.createdAt)}</div>
+                </div>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 font-medium shrink-0" style="color: var(--accent);">
+                Gửi: ${escapeHtml(post.charName)}
+              </span>
+            </div>
+
+            ${post.image ? `<img src="${post.image}" alt="Blog visual" class="w-full h-36 object-cover rounded-xl mb-2.5 border border-white/40" />` : ''}
+
+            <h4 class="text-sm font-semibold line-clamp-1 mb-1">${escapeHtml(post.title)}</h4>
+            <p class="text-xs opacity-80 line-clamp-2 leading-relaxed">${escapeHtml(post.content)}</p>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-white/25 flex items-center justify-between text-[11px] opacity-80">
+            <span><i class="fa-solid fa-heart text-pink-400 mr-1"></i> ${post.likes} • <i class="fa-regular fa-comment ml-1 mr-1"></i> ${post.comments.length}</span>
+            <span class="underline">Đọc tiếp & tâm sự</span>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    function openBlogDetailModal(postId) {
+      const post = state.blogPosts.find(p => p.id === postId);
+      if (!post) return;
+
+      const detail = document.getElementById('blog-detail-content');
+      detail.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <img src="${post.authorAvatar}" class="w-10 h-10 rounded-full object-cover border border-white" />
+              <div>
+                <div class="text-sm font-semibold">${escapeHtml(post.author)}</div>
+                <div class="text-xs opacity-70">${escapeHtml(post.createdAt)} • Dành cho <strong>${escapeHtml(post.charName)}</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="text-lg font-bold">${escapeHtml(post.title)}</h3>
+
+          ${post.music ? `
+            <div class="glass-pill px-3.5 py-1.5 text-xs inline-flex items-center gap-2">
+              <i class="fa-solid fa-music text-pink-400"></i>
+              <span>Nhạc đính kèm: <strong>${escapeHtml(post.music)}</strong></span>
+            </div>
+          ` : ''}
+
+          ${post.image ? `<img src="${post.image}" class="w-full max-h-80 object-contain rounded-2xl bg-black/5 border border-white/50" />` : ''}
+
+          <div class="text-xs sm:text-sm leading-relaxed whitespace-pre-line glass-card p-4">
+            ${escapeHtml(post.content)}
+          </div>
+
+          <div class="flex items-center gap-3">
+            <button onclick="likeBlogPost('${post.id}')" class="accent-btn px-4 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5">
+              <i class="fa-solid fa-heart"></i> Thả tim (${post.likes})
+            </button>
+          </div>
+
+          <div class="border-t border-white/30 pt-3 space-y-2.5">
+            <div class="text-xs font-semibold">Bình luận tâm sự (${post.comments.length}):</div>
+            <div class="flex gap-2">
+              <input id="blog-comment-input" type="text" placeholder="Viết lời tâm sự cùng ${escapeHtml(post.author)}..." class="flex-1 glass-input px-3 py-2 text-xs" />
+              <button onclick="submitBlogComment('${post.id}')" class="accent-btn px-4 py-2 rounded-xl text-xs">Gửi</button>
+            </div>
+            <div class="space-y-2 max-h-40 overflow-y-auto">
+              ${post.comments.map(c => `
+                <div class="glass-card p-2.5 text-xs">
+                  <strong style="color: var(--accent);">${escapeHtml(c.author)}:</strong> ${escapeHtml(c.text)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('modal-blog-detail');
+    }
+
+    function likeBlogPost(postId) {
+      const user = requireLogin('thả tim bài viết');
+      if (!user) return;
+      const post = state.blogPosts.find(p => p.id === postId);
+      if (!post) return;
+      if (post.likedBy.includes(state.currentGmail)) {
+        showToast('Bạn đã thả tim bài viết này rồi!');
+        return;
+      }
+      post.likedBy.push(state.currentGmail);
+      post.likes += 1;
+      saveState();
+      renderBlogPosts();
+      openBlogDetailModal(postId);
+    }
+
+    function submitBlogComment(postId) {
+      const user = requireLogin('bình luận tâm sự');
+      if (!user) return;
+      const input = document.getElementById('blog-comment-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const post = state.blogPosts.find(p => p.id === postId);
+      post.comments.push({ author: user.nickname, text });
+      saveState();
+      renderBlogPosts();
+      openBlogDetailModal(postId);
+    }
+
+    // =========================================================================
+    // 11. KHU CHÍNH: CHARACTER SHOWCASE, RANKING, FAVORITES, RATING, CHAT LINK
+    // =========================================================================
+    function renderHashtagBar() {
+      const tagSet = new Set();
+      state.characters.forEach(c => (c.hashtags || []).forEach(t => tagSet.add(t.trim())));
+      const bar = document.getElementById('hashtag-bar');
+      let html = `
+        <button onclick="selectHashtagFilter('')" class="shrink-0 px-3 py-1 rounded-full text-xs transition ${selectedHashtag === '' ? 'accent-btn' : 'glass-pill'}">
+          Tất cả
+        </button>
+      `;
+      tagSet.forEach(tag => {
+        const active = selectedHashtag === tag;
+        html += `
+          <button onclick="selectHashtagFilter('${escapeHtml(tag)}')" class="shrink-0 px-3 py-1 rounded-full text-xs transition ${active ? 'accent-btn' : 'glass-pill hover:bg-purple-500/20'}">
+            #${escapeHtml(tag)}
+          </button>
+        `;
+      });
+      bar.innerHTML = html;
+    }
+
+    function selectHashtagFilter(tag) {
+      selectedHashtag = tag;
+      renderHashtagBar();
+      renderAllCharacters();
+    }
+
+    function filterCharacters() {
+      const q = document.getElementById('char-search-input').value.trim();
+      document.getElementById('clear-filter-btn').classList.toggle('hidden', !q && !selectedHashtag);
+      renderAllCharacters();
+    }
+
+    function resetCharFilters() {
+      document.getElementById('char-search-input').value = '';
+      selectedHashtag = '';
+      document.getElementById('clear-filter-btn').classList.add('hidden');
+      renderHashtagBar();
+      renderAllCharacters();
+    }
+
+    function renderFavoriteStrip() {
+      const strip = document.getElementById('favorite-chars-strip');
+      const user = getCurrentUser();
+      const favIds = user ? (user.favoriteChars || []) : [];
+      document.getElementById('fav-char-count').textContent = favIds.length;
+
+      if (favIds.length === 0) {
+        strip.innerHTML = `<span class="opacity-65 italic">Chưa có bé cưng nào trong danh sách yêu thích. Hãy bấm nút "Yêu thích" ở thẻ nhân vật nhé!</span>`;
+        return;
+      }
+
+      const favChars = state.characters.filter(c => favIds.includes(c.id));
+      strip.innerHTML = favChars.map(c => `
+        <button onclick="openCharDetailModal('${c.id}')" class="shrink-0 glass-pill px-3 py-1.5 flex items-center gap-2 hover:scale-105 transition">
+          <img src="${c.avatar}" class="w-5 h-5 rounded-full object-cover" />
+          <span class="font-medium">${escapeHtml(c.name)}</span>
+        </button>
+      `).join('');
+    }
+
+    function renderRanking() {
+      const grid = document.getElementById('ranking-grid');
+      if (state.characters.length === 0) return;
+
+      const byHearts = [...state.characters].sort((a, b) => b.hearts - a.hearts);
+      const top1 = byHearts[0];
+      const top2 = byHearts[1] || byHearts[0];
+      const top3 = byHearts[2] || byHearts[0];
+      const toruIu = state.characters.find(c => c.isToruIu) || byHearts[0];
+      const charNew = [...state.characters].sort((a, b) => b.order - a.order)[0];
+
+      const badges = [
+        { label: '# Top 1', char: top1, sub: `${top1.hearts} tim` },
+        { label: '# Top 2', char: top2, sub: `${top2.hearts} tim` },
+        { label: '# Top 3', char: top3, sub: `${top3.hearts} tim` },
+        { label: '# Toru iu', char: toruIu, sub: 'Creator Pick' },
+        { label: '# Char new', char: charNew, sub: `#${charNew.order} Mới nhất` }
+      ];
+
+      grid.innerHTML = badges.map(b => `
+        <div onclick="openCharDetailModal('${b.char.id}')" class="clickable glass-card p-3 flex items-center gap-3 hover:-translate-y-1 transition">
+          <img src="${b.char.avatar}" alt="${escapeHtml(b.char.name)}" class="w-12 h-12 rounded-2xl object-cover border border-white/70 shrink-0" />
+          <div class="min-w-0">
+            <div class="inline-block text-[11px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-purple-400/20 border border-white/30 mb-0.5" style="color: var(--accent);">
+              ${b.label}
+            </div>
+            <div class="text-xs sm:text-sm font-semibold truncate">${escapeHtml(b.char.name)}</div>
+            <div class="text-[11px] opacity-75">${b.sub}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function getAverageRating(char) {
+      const vals = Object.values(char.ratings || {});
+      if (vals.length === 0) return '5.0';
+      const avg = vals.reduce((sum, v) => sum + v, 0) / vals.length;
+      return avg.toFixed(1);
+    }
+
+    function renderAllCharacters() {
+      const grid = document.getElementById('all-characters-grid');
+      const query = (document.getElementById('char-search-input').value || '').toLowerCase().trim();
+      const user = getCurrentUser();
+
+      document.getElementById('total-char-count').textContent = state.characters.length;
+
+      // Xếp theo số thứ tự cập nhật lên web (order tăng dần, KHÔNG theo số tim)
+      let list = [...state.characters].sort((a, b) => a.order - b.order);
+
+      if (selectedHashtag) {
+        list = list.filter(c => (c.hashtags || []).includes(selectedHashtag));
+      }
+      if (query) {
+        list = list.filter(c =>
+          c.name.toLowerCase().includes(query) ||
+          (c.creatorNote || '').toLowerCase().includes(query) ||
+          (c.hashtags || []).some(t => t.toLowerCase().includes(query))
+        );
+      }
+
+      grid.innerHTML = list.map(char => {
+        const isLiked = user && (user.likedChars || []).includes(char.id);
+        const isFav = user && (user.favoriteChars || []).includes(char.id);
+        const avgStar = getAverageRating(char);
+
+        return `
+          <div class="glass-card p-4 flex flex-col justify-between hover:-translate-y-1 transition relative">
+            <div>
+              <!-- Header thẻ: Số thứ tự cập nhật + Lượt xem + Đánh giá sao -->
+              <div class="flex items-center justify-between text-[11px] opacity-80 mb-2.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-purple-500/20 font-semibold" style="color: var(--accent);">
+                  No. #${char.order}
+                </span>
+                <div class="flex items-center gap-2.5">
+                  <span><i class="fa-solid fa-star text-amber-400"></i> ${avgStar}/5</span>
+                  <span><i class="fa-regular fa-eye"></i> ${char.views}</span>
+                </div>
+              </div>
+
+              <!-- Ảnh & Tên Character -->
+              <div onclick="openCharDetailModal('${char.id}')" class="clickable group relative rounded-2xl overflow-hidden h-52 mb-3 border border-white/50">
+                <img src="${char.avatar}" alt="${escapeHtml(char.name)}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500" />
+                <div class="absolute inset-x-0 bottom-0 p-3 bg-gradient-to-t from-purple-950/80 via-purple-950/35 to-transparent text-white">
+                  <h4 class="text-base sm:text-lg font-semibold flex items-center justify-between">
+                    <span>${escapeHtml(char.name)}</span>
+                    ${char.isToruIu ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/80">Toru iu 💜</span>' : ''}
+                  </h4>
+                </div>
+              </div>
+
+              <!-- Hashtags -->
+              <div class="flex flex-wrap gap-1.5 mb-2.5">
+                ${(char.hashtags || []).map(tag => `
+                  <span onclick="selectHashtagFilter('${escapeHtml(tag)}')" class="clickable text-[10px] px-2 py-0.5 rounded-full glass-pill hover:bg-purple-500/20">
+                    #${escapeHtml(tag)}
+                  </span>
+                `).join('')}
+              </div>
+
+              <!-- Creator Note lưu ý của Toru -->
+              <div class="p-2.5 rounded-xl bg-purple-500/10 border border-white/30 text-[11px] leading-relaxed mb-3">
+                <strong style="color: var(--accent);"><i class="fa-solid fa-note-sticky mr-1"></i>Creator Note:</strong>
+                <span class="opacity-90">${escapeHtml(char.creatorNote || 'Chúc cậu trò chuyện vui vẻ!')}</span>
+              </div>
+            </div>
+
+            <!-- Hàng nút tương tác nhanh -->
+            <div class="space-y-2 pt-2 border-t border-white/25">
+              <div class="flex items-center justify-between gap-1.5">
+                <!-- Tim (1 acc 1 lần) -->
+                <button onclick="toggleCharPermanentHeart('${char.id}')" class="flex-1 py-1.5 px-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1 transition ${isLiked ? 'bg-pink-500/25 text-pink-600 dark:text-pink-200' : 'glass-pill hover:bg-pink-400/15'}">
+                  <i class="fa-solid fa-heart text-pink-400"></i> <span>${char.hearts}</span>
+                </button>
+
+                <!-- Yêu thích -->
+                <button onclick="toggleCharFavorite('${char.id}')" class="flex-1 py-1.5 px-2 rounded-xl text-xs font-medium flex items-center justify-center gap-1 transition ${isFav ? 'bg-amber-400/25 text-amber-700 dark:text-amber-200' : 'glass-pill hover:bg-amber-400/15'}">
+                  <i class="fa-solid fa-bookmark"></i> <span>${isFav ? 'Đã lưu' : 'Yêu thích'}</span>
+                </button>
+
+                <!-- Xem Plot & Feedback -->
+                <button onclick="openCharDetailModal('${char.id}')" class="flex-1 py-1.5 px-2 rounded-xl text-xs font-medium glass-pill hover:bg-purple-500/20">
+                  Plot & Đánh giá
+                </button>
+              </div>
+
+              <!-- Link Google AI Studio để chat & Copy link chat -->
+              <div class="flex items-center gap-1.5">
+                <a href="${escapeHtml(char.aiStudioUrl)}" target="_blank" rel="noopener" onclick="incrementCharViews('${char.id}')" class="flex-1 accent-btn py-2 px-3 rounded-xl text-xs font-medium text-center flex items-center justify-center gap-1.5">
+                  <i class="fa-solid fa-comments"></i> Chat AI Studio
+                </a>
+                <button onclick="copyPlainText('${escapeHtml(char.aiStudioUrl)}', 'Đã sao chép link chat AI Studio!')" title="Copy link chat" class="glass-pill px-3 py-2 text-xs hover:bg-purple-500/20">
+                  <i class="fa-regular fa-copy"></i>
+                </button>
+                <button onclick="openCharEditorModal('${char.id}')" title="Sửa Character" class="creator-only hidden glass-pill px-3 py-2 text-xs text-amber-600">
+                  <i class="fa-solid fa-pen"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      updateCreatorVisibility();
+    }
+
+    function incrementCharViews(charId) {
+      const char = state.characters.find(c => c.id === charId);
+      if (char) {
+        char.views += 1;
+        saveState();
+        renderAllCharacters();
+      }
+    }
+
+    function toggleCharPermanentHeart(charId) {
+      const user = requireLogin('thả tim cho Character');
+      if (!user) return;
+      const char = state.characters.find(c => c.id === charId);
+      if (!char) return;
+
+      user.likedChars = user.likedChars || [];
+      if (user.likedChars.includes(charId)) {
+        showToast('Mỗi tài khoản chỉ được thả tim vĩnh viễn 1 lần cho nhân vật này!');
+        return;
+      }
+      user.likedChars.push(charId);
+      char.hearts += 1;
+      saveState();
+      renderRanking();
+      renderAllCharacters();
+      showToast(`Đã gửi tim yêu thương cho ${char.name}!`);
+    }
+
+    function toggleCharFavorite(charId) {
+      const user = requireLogin('lưu Character vào Yêu thích');
+      if (!user) return;
+      user.favoriteChars = user.favoriteChars || [];
+      const idx = user.favoriteChars.indexOf(charId);
+      if (idx >= 0) {
+        user.favoriteChars.splice(idx, 1);
+        showToast('Đã xóa khỏi danh sách Yêu thích.');
+      } else {
+        user.favoriteChars.push(charId);
+        showToast('Đã thêm vào khu lưu trữ Yêu thích!');
+      }
+      saveState();
+      renderFavoriteStrip();
+      renderAllCharacters();
+    }
+
+    // Modal Chi tiết Character (Plot, Đánh giá 1-5 sao có thể sửa, Feedback)
+    function openCharDetailModal(charId) {
+      const char = state.characters.find(c => c.id === charId);
+      if (!char) return;
+
+      char.views += 1;
+      saveState();
+      renderAllCharacters();
+
+      const user = getCurrentUser();
+      const userRating = (user && char.ratings) ? (char.ratings[state.currentGmail] || 0) : 0;
+      const avgStar = getAverageRating(char);
+      const totalRaters = Object.keys(char.ratings || {}).length;
+
+      const body = document.getElementById('char-detail-body');
+      body.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+            <img src="${char.avatar}" class="w-28 h-28 rounded-2xl object-cover border-2 border-white shadow shrink-0" />
+            <div class="flex-1 text-center sm:text-left">
+              <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 font-semibold" style="color: var(--accent);">No. #${char.order}</span>
+                <span class="text-xs opacity-75"><i class="fa-regular fa-eye"></i> ${char.views} lượt xem</span>
+                <span class="text-xs opacity-75"><i class="fa-solid fa-heart text-pink-400"></i> ${char.hearts} tim</span>
+              </div>
+              <h3 class="text-xl font-bold mb-1">${escapeHtml(char.name)}</h3>
+              <div class="flex flex-wrap justify-center sm:justify-start gap-1.5 mb-2">
+                ${(char.hashtags || []).map(t => `<span class="text-[11px] px-2.5 py-0.5 rounded-full glass-pill">#${escapeHtml(t)}</span>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Creator Note -->
+          <div class="p-3 rounded-2xl bg-purple-500/15 border border-purple-300/40 text-xs">
+            <strong><i class="fa-solid fa-cat mr-1"></i>Lưu ý của Toru:</strong> ${escapeHtml(char.creatorNote)}
+          </div>
+
+          <!-- Đọc Plot -->
+          <div class="glass-card p-4 space-y-1.5">
+            <div class="text-xs font-bold uppercase tracking-wider" style="color: var(--accent);">
+              <i class="fa-solid fa-book-sparkles mr-1"></i> Cốt truyện / Plot
+            </div>
+            <p class="text-xs sm:text-sm leading-relaxed whitespace-pre-line">${escapeHtml(char.plot)}</p>
+          </div>
+
+          <!-- Link Google AI Studio & Copy -->
+          <div class="flex flex-wrap gap-2">
+            <a href="${escapeHtml(char.aiStudioUrl)}" target="_blank" rel="noopener" class="flex-1 accent-btn py-2.5 px-4 rounded-xl text-xs sm:text-sm font-medium text-center flex items-center justify-center gap-2">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Mở Google AI Studio để Chat
+            </a>
+            <button onclick="copyPlainText('${escapeHtml(char.aiStudioUrl)}', 'Đã sao chép link chat!')" class="glass-pill px-4 py-2.5 text-xs font-medium flex items-center gap-1.5">
+              <i class="fa-regular fa-copy"></i> Copy Link Chat
+            </button>
+          </div>
+
+          <!-- Đánh giá ?/5 sao (1 acc 1 lần, có thể sửa) -->
+          <div class="glass-card p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">
+              <div class="font-semibold">Đánh giá Character: <span class="text-amber-500 text-sm">${avgStar}/5 sao</span> (${totalRaters} lượt)</div>
+              <div class="text-[11px] opacity-75">Bấm vào ngôi sao để đánh giá hoặc sửa lại điểm của bạn</div>
+            </div>
+            <div class="flex items-center gap-1 text-lg">
+              ${[1, 2, 3, 4, 5].map(star => `
+                <button onclick="rateCharacter('${char.id}', ${star})" class="hover:scale-125 transition ${star <= userRating ? 'text-amber-400' : 'text-gray-400/50'}">
+                  <i class="fa-solid fa-star"></i>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Khu bình luận Feedback riêng cho Character -->
+          <div class="border-t border-white/30 pt-3 space-y-2.5">
+            <div class="text-xs font-semibold">Bình luận & Feedback cho ${escapeHtml(char.name)} (${char.comments.length}):</div>
+            <div class="flex gap-2">
+              <input id="char-feedback-input" type="text" placeholder="Chia sẻ cảm nhận của bạn sau khi chat với ${escapeHtml(char.name)}..." class="flex-1 glass-input px-3 py-2 text-xs" />
+              <button onclick="submitCharFeedback('${char.id}')" class="accent-btn px-4 py-2 rounded-xl text-xs font-medium">Gửi</button>
+            </div>
+            <div class="space-y-2 max-h-40 overflow-y-auto">
+              ${char.comments.map(cm => `
+                <div class="glass-card p-2.5 text-xs flex justify-between gap-2">
+                  <div><strong style="color: var(--accent);">${escapeHtml(cm.author)}:</strong> ${escapeHtml(cm.text)}</div>
+                  <span class="text-[10px] opacity-60 shrink-0">${escapeHtml(cm.time)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+      openModal('modal-char-detail');
+    }
+
+    function rateCharacter(charId, stars) {
+      const user = requireLogin('đánh giá sao cho Character');
+      if (!user) return;
+      const char = state.characters.find(c => c.id === charId);
+      if (!char) return;
+      char.ratings = char.ratings || {};
+      char.ratings[state.currentGmail] = stars;
+      saveState();
+      renderAllCharacters();
+      openCharDetailModal(charId);
+      showToast(`Bạn đã đánh giá ${stars}/5 sao cho ${char.name}!`);
+    }
+
+    function submitCharFeedback(charId) {
+      const user = requireLogin('gửi feedback cho Character');
+      if (!user) return;
+      const input = document.getElementById('char-feedback-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const char = state.characters.find(c => c.id === charId);
+      char.comments.unshift({
+        id: 'cm_' + Date.now(),
+        author: user.nickname,
+        text,
+        time: 'Vừa xong'
+      });
+      saveState();
+      openCharDetailModal(charId);
+      showToast('Đã gửi feedback!');
+    }
+
+    // =========================================================================
+    // 12. THÊM / SỬA CHARACTER (CREATOR ONLY)
+    // =========================================================================
+    function openCharEditorModal(charId = '') {
+      if (!state.isCreator) return;
+      const isEdit = Boolean(charId);
+      document.getElementById('char-editor-title').textContent = isEdit ? 'Chỉnh sửa Character' : 'Thêm Character Mới';
+      document.getElementById('edit-char-id').value = charId;
+
+      if (isEdit) {
+        const c = state.characters.find(item => item.id === charId);
+        document.getElementById('edit-char-name').value = c.name;
+        document.getElementById('edit-char-bday-day').value = c.bdayDay || '';
+        document.getElementById('edit-char-bday-month').value = c.bdayMonth || '';
+        document.getElementById('edit-char-avatar-url').value = c.avatar;
+        document.getElementById('edit-char-tags').value = (c.hashtags || []).join(', ');
+        document.getElementById('edit-char-note').value = c.creatorNote || '';
+        document.getElementById('edit-char-plot').value = c.plot || '';
+        document.getElementById('edit-char-aistudio').value = c.aiStudioUrl || '';
+        document.getElementById('edit-char-toruiu').checked = Boolean(c.isToruIu);
+      } else {
+        document.getElementById('edit-char-name').value = '';
+        document.getElementById('edit-char-bday-day').value = '';
+        document.getElementById('edit-char-bday-month').value = '';
+        document.getElementById('edit-char-avatar-url').value = 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=600&q=80';
+        document.getElementById('edit-char-tags').value = '';
+        document.getElementById('edit-char-note').value = '';
+        document.getElementById('edit-char-plot').value = '';
+        document.getElementById('edit-char-aistudio').value = 'https://aistudio.google.com/';
+        document.getElementById('edit-char-toruiu').checked = false;
+      }
+      openModal('modal-char-editor');
+    }
+
+    function handleCharAvatarFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('edit-char-avatar-url').value = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function saveCharacterData() {
+      if (!state.isCreator) return;
+      const id = document.getElementById('edit-char-id').value;
+      const name = document.getElementById('edit-char-name').value.trim();
+      if (!name) {
+        showToast('Vui lòng nhập tên Character!', 'warn');
+        return;
+      }
+
+      const tags = document.getElementById('edit-char-tags').value
+        .split(',')
+        .map(t => t.trim())
+        .filter(Boolean);
+
+      const payload = {
+        name,
+        bdayDay: Number(document.getElementById('edit-char-bday-day').value) || 1,
+        bdayMonth: Number(document.getElementById('edit-char-bday-month').value) || 1,
+        avatar: document.getElementById('edit-char-avatar-url').value.trim() || 'https://placehold.co/400x400/e9d5ff/6b21a8?text=Char',
+        hashtags: tags,
+        creatorNote: document.getElementById('edit-char-note').value.trim(),
+        plot: document.getElementById('edit-char-plot').value.trim(),
+        aiStudioUrl: document.getElementById('edit-char-aistudio').value.trim() || 'https://aistudio.google.com/',
+        isToruIu: document.getElementById('edit-char-toruiu').checked
+      };
+
+      if (payload.isToruIu) {
+        state.characters.forEach(c => { c.isToruIu = false; });
+      }
+
+      if (id) {
+        const idx = state.characters.findIndex(c => c.id === id);
+        if (idx >= 0) state.characters[idx] = { ...state.characters[idx], ...payload };
+        showToast(`Đã cập nhật ${name}!`);
+      } else {
+        const nextOrder = state.characters.reduce((max, c) => Math.max(max, c.order), 0) + 1;
+        state.characters.push({
+          id: 'char_' + Date.now(),
+          order: nextOrder,
+          hearts: 1,
+          weeklyVotes: 1,
+          monthlyVotes: 1,
+          views: 1,
+          ratings: {},
+          comments: [],
+          ...payload
+        });
+        showToast(`Đã thêm bé mới ${name} (#${nextOrder})!`);
+      }
+
+      saveState();
+      try {
+        await saveCloudCharacters();
+        showToast('Đã lưu Character lên website công khai!');
+      } catch (error) {
+        showToast('Chưa đồng bộ được lên cloud: ' + (error.message || 'Lỗi kết nối'), 'warn');
+      }
+      renderAll();
+      closeModal('modal-char-editor');
+    }
+
+    // =========================================================================
+    // 13. TIỆN ÍCH CHUNG (RENDER ALL, MODAL, CLIPBOARD, TOAST)
+    // =========================================================================
+    function renderAll() {
+      document.getElementById('total-visits-count').textContent = state.totalVisits.toLocaleString('vi-VN');
+      document.getElementById('marquee-text').textContent = state.marquee;
+      updateUserHeaderUI();
+      updateCreatorVisibility();
+      renderVoteSection();
+      renderBirthdayCalendar();
+      renderWorkshop();
+      renderBlogPosts();
+      renderHashtagBar();
+      renderFavoriteStrip();
+      renderRanking();
+      renderAllCharacters();
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+    }
+
+    function closeModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add('hidden');
+      el.classList.remove('flex');
+    }
+
+    function scrollToTop() {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function copyPlainText(text, msg = 'Đã sao chép vào bộ nhớ tạm!') {
+      const temp = document.createElement('textarea');
+      temp.value = text;
+      document.body.appendChild(temp);
+      temp.select();
+      document.execCommand('copy');
+      document.body.removeChild(temp);
+      showToast(msg);
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = 'pointer-events-auto glass-card-strong px-4 py-3 text-xs sm:text-sm flex items-center gap-2.5 shadow-xl transition-all duration-300';
+      const icon = type === 'warn' ? 'fa-circle-exclamation text-amber-500' : 'fa-paw text-purple-500';
+      toast.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escapeHtml(message)}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-x-4');
+        setTimeout(() => toast.remove(), 300);
+      }, 3200);
+    }
+
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+  </script>
+</body>
+</html>
