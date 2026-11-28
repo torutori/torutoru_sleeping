@@ -1301,7 +1301,7 @@ blogPosts: []
           .from('site_content').select('content').eq('id', 1).maybeSingle();
         if (error) throw error;
         const remoteCharacters = data?.content?.characters;
-        if (Array.isArray(remoteCharacters) && remoteCharacters.length) {
+        if (Array.isArray(remoteCharacters)) {
           const localById = new Map(state.characters.map(c => [c.id, c]));
           state.characters = remoteCharacters.map(remote => ({
             ...(localById.get(remote.id) || {}),
