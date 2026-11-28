@@ -1432,7 +1432,7 @@
       if (error) throw error;
     }
 
-    async function loadState() {
+    function loadState() {
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
