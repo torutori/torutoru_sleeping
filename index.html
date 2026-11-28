@@ -1459,9 +1459,16 @@
     window.addEventListener('DOMContentLoaded', async () => {
       await restoreCreatorSession();
       await loadCloudCharacters();
-      // Tăng tổng lượt truy cập (không bao giờ reset)
-      state.totalVisits = (Number(state.totalVisits) || 0) + 1;
-      saveState();
+      // Ghi nhận lượt truy cập trên Supabase
+state.totalVisits = 0;
+try {
+  const { data, error } = await supabaseClient.rpc('record_visit');
+  if (error) throw error;
+  state.totalVisits = Number(data) || 0;
+  saveState();
+} catch (error) {
+  console.warn('Không thể cập nhật lượt truy cập:', error);
+}
 
       initStarfield();
       applyCoverSettingsToDOM();
