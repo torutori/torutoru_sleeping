@@ -1407,6 +1407,15 @@ blogPosts: []
     }
 
     
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch (error) {
+    console.error('Không thể lưu dữ liệu:', error);
+    showToast('Không thể lưu dữ liệu trên thiết bị!', 'warn');
+  }
+}
+
 function loadState() {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
