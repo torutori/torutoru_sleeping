@@ -2111,7 +2111,9 @@ try {
             <button onclick="submitVoteCallout()" class="accent-btn px-3 py-1.5 rounded-xl text-xs">Gửi</button>
           </div>
           <div class="space-y-1.5 max-h-24 overflow-y-auto">
-            ${state.voteCallouts.map(vc => `
+            ${(state.voteCallouts || []).filter(vc =>
+  !/Mèo Con Mơ Màng|Sao Băng Nhỏ|sample/i.test(vc.author || '')
+).map(vc => `
               <div class="text-[11px] px-2.5 py-1.5 rounded-xl bg-white/30 dark:bg-purple-900/30">
                 <strong style="color: var(--accent);">${escapeHtml(vc.author)}</strong>
                 <span class="opacity-70">kêu gọi cho <strong>${escapeHtml(vc.charName)}</strong>:</span>
@@ -2193,7 +2195,11 @@ try {
       let html = '';
       for (let day = 1; day <= daysInMonth; day++) {
         const charBdays = state.characters.filter(c => Number(c.bdayDay) === day && Number(c.bdayMonth) === month);
-        const userBdays = state.userBirthdays.filter(u => Number(u.day) === day && Number(u.month) === month);
+       const userBdays = (state.userBirthdays || []).filter(u =>
+  Number(u.day) === day &&
+  Number(u.month) === month &&
+  !/Mèo Con Mơ Màng|Sao Băng Nhỏ|sample/i.test(u.author || '')
+);
 
         const hasChar = charBdays.length > 0;
         const hasUser = userBdays.length > 0;
